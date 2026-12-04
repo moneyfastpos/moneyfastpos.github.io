@@ -136,7 +136,7 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
       return r.data;
     });
   }
-  function toast(m, err) { var t = document.createElement('div'); t.className = 'toast' + (err ? ' e' : ''); t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3800); }
+  function toast(m, err) { var n = $$('.toast').length; var t = document.createElement('div'); t.className = 'toast' + (err ? ' e' : ''); t.textContent = m; t.style.bottom = (20 + n * 58) + 'px'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3800); }
   function fail(e) { toast(e && e.message || String(e), true); }
   function busy(b, on) { if (!b) return; b.disabled = on; if (on) { b.dataset.t = b.textContent; b.textContent = 'Memproses…'; } else if (b.dataset.t) b.textContent = b.dataset.t; }
 
@@ -227,14 +227,17 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
   /* ---- shell ---- */
   var NAV = [
     ['Dashboard', [['dashboard', 'Dashboard'], ['pembukuan', 'Pembukuan']]],
-    ['Laporan', [['rangkuman', 'Rangkuman Penjualan'], ['', 'Detail Penjualan'], ['', 'Pembayaran'], ['', 'Batal & Void'], ['', 'Penjualan Menu'], ['', 'Laba Rugi'], ['', 'Data Pelanggan']]],
-    ['Pengaturan Menu', [['', 'Menu'], ['', 'Kategori']]],
-    ['Promosi', [['', 'Promosi']]],
-    ['Pengaturan Printer', [['', 'Printer']]],
-    ['Pengaturan Cabang', [['cabang', 'Cabang'], ['', 'Metode Pembayaran'], ['', 'Generate OTP'], ['', 'Email Notifikasi']]],
-    ['Absensi', [['', 'Data Karyawan'], ['', 'Daftar Kehadiran']]]
+    ['Laporan', [['rangkuman', 'Rangkuman Penjualan'], ['detail', 'Detail Penjualan'], ['payments', 'Pembayaran'], ['voids', 'Batal & Void'], ['menurep', 'Penjualan Menu'], ['pnl', 'Laba Rugi'], ['customers', 'Data Pelanggan']]],
+    ['Pengaturan Menu', [['menu', 'Menu'], ['kategori', 'Kategori']]],
+    ['Promosi', [['promosi', 'Promosi']]],
+    ['Pengaturan Printer', [['printer', 'Printer']]],
+    ['Pengaturan Cabang', [['cabang', 'Cabang'], ['metode', 'Metode Pembayaran'], ['otp', 'Generate OTP'], ['notif', 'Email Notifikasi']]],
+    ['Absensi', [['karyawan', 'Data Karyawan'], ['kehadiran', 'Daftar Kehadiran']]]
   ];
-  var CRUMB = { dashboard: 'Dashboard', pembukuan: 'Dashboard › Pembukuan', rangkuman: 'Laporan › Rangkuman Penjualan', cabang: 'Pengaturan Cabang › Cabang' };
+  var CRUMB = { dashboard: 'Dashboard', pembukuan: 'Dashboard › Pembukuan', rangkuman: 'Laporan › Rangkuman Penjualan', cabang: 'Pengaturan Cabang › Cabang',
+    detail: 'Laporan › Detail Penjualan', payments: 'Laporan › Pembayaran', voids: 'Laporan › Batal & Void', menurep: 'Laporan › Penjualan Menu', pnl: 'Laporan › Laba Rugi', customers: 'Laporan › Data Pelanggan',
+    menu: 'Pengaturan Menu › Menu', kategori: 'Pengaturan Menu › Kategori', promosi: 'Promosi', printer: 'Pengaturan Printer › Printer', metode: 'Pengaturan Cabang › Metode Pembayaran',
+    otp: 'Pengaturan Cabang › Generate OTP', notif: 'Pengaturan Cabang › Email Notifikasi', karyawan: 'Absensi › Data Karyawan', kehadiran: 'Absensi › Daftar Kehadiran' };
   function shell() {
     $('#app').innerHTML = '<div class="shell"><nav class="side" id="side" aria-label="Menu utama"><div class="brand"><img src="' + ICON + '" alt=""><b>Money<span>Fast</span></b></div>' +
       NAV.map(function (g) {
@@ -402,13 +405,13 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
   function branchForm(b) {
     b = b || { brand: 'Warkop Agam Medan', active: true };
     var m = $('#modal');
-    m.innerHTML = '<div class="mb"><form class="md" id="bf"><h2>' + (b.branch_id ? 'Ubah cabang' : 'Tambah cabang') + '</h2>' +
+    m.innerHTML = '<div class="mb"><form class="md" id="bf" autocomplete="off"><h2>' + (b.branch_id ? 'Ubah cabang' : 'Tambah cabang') + '</h2>' +
       '<div class="grid"><label class="f">Perusahaan<input class="input" value="MoneyFast" disabled></label><label class="f">Brand *<input class="input" id="b_brand" required value="' + esc(b.brand) + '"></label></div>' +
       '<div class="grid"><label class="f">Nama cabang *<input class="input" id="b_name" required placeholder="Warkop Agam Medan Cab. ..." value="' + esc(b.name || '') + '"></label><label class="f">Kode *<input class="input" id="b_code" required placeholder="WAM01" value="' + esc(b.code || '') + '" style="text-transform:uppercase"></label></div>' +
       '<label class="f">No. HP<input class="input" id="b_phone" inputmode="tel" value="' + esc(b.phone || '') + '"></label><label class="f">Alamat<input class="input" id="b_addr" value="' + esc(b.address || '') + '"></label>' +
       '<div class="card" style="background:#F4F6F3;box-shadow:none;display:flex;flex-direction:column;gap:12px"><b>Koneksi ke MoneyFast POS cabang</b>' +
-      '<label class="f">URL server cabang (Web App …/exec)<input class="input" id="b_url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(b.api_url || '') + '"></label>' +
-      '<label class="f">Kunci Pusat cabang' + (b.has_key ? ' <span class="muted" style="font-weight:400">(sudah tersimpan — isi hanya untuk mengganti)</span>' : '') + '<input class="input" id="b_key" type="password" autocomplete="off" placeholder="mfk_…"></label>' +
+      '<label class="f">URL server cabang (Web App …/exec)<input class="input" id="b_url" name="mf-branch-url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(b.api_url || '') + '"></label>' +
+      '<label class="f">Kunci Pusat cabang' + (b.has_key ? ' <span class="muted" style="font-weight:400">(sudah tersimpan — isi hanya untuk mengganti)</span>' : '') + '<input class="input" id="b_key" name="mf-branch-key" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="mfk_…"></label>' +
       '<p class="muted" style="margin:0;font-size:12px">Kunci didapat dengan menjalankan <b>pusatKey()</b> di editor Apps Script server cabang.</p><div class="row"><button type="button" class="btn sm" id="b_test">Tes koneksi</button><span id="b_tres" style="font-size:13px"></span></div></div>' +
       '<label class="row" style="font-size:14px"><input type="checkbox" id="b_act" ' + (b.active ? 'checked' : '') + '> Cabang aktif</label>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="b_x">Batal</button><button class="btn primary" id="b_ok" type="submit">Simpan</button></div></form></div>';
@@ -425,6 +428,357 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
         .catch(function (er) { busy(x, false); fail(er); });
     };
   }
+
+  /* ================= Tahap 2: laporan, pengaturan, OTP, absensi ================= */
+  var OTL = { DINE_IN: 'DINE IN', TAKEAWAY: 'TAKE AWAY', DELIVERY: 'DELIVERY' };
+  var ROLE_L = { OWNER: 'Owner', ADMIN: 'Admin', SPV: 'SPV', KASIR: 'Kasir', DAPUR: 'Dapur/Bar' };
+  var STATION_L = { KITCHEN: 'Dapur', BAR: 'Bar', NONE: 'Tanpa tiket', ALL: 'Semua' };
+  var FMT = {
+    rp: function (v) { return rp(v); }, n: function (v) { return NF.format(v || 0); },
+    ot: function (v) { return OTL[v] || v || ''; }, role: function (v) { return ROLE_L[v] || v || ''; },
+    min: function (v) { return v == null ? '—' : Math.floor(v / 60) + ' j ' + (v % 60) + ' m'; },
+    st: function (v) { return v === 'VOID' ? '<span class="badge" style="background:var(--red-l);color:var(--red)">Batal</span>' : v === 'PAID' ? '<span class="badge" style="background:var(--green-l);color:var(--green-d)">Lunas</span>' : esc(v); },
+    vs: function (v) { var m = { APPROVED: ['Disetujui', 'var(--green-l)', 'var(--green-d)'], PENDING: ['Menunggu', 'var(--gold-l)', '#6B5310'], REJECTED: ['Ditolak', 'var(--red-l)', 'var(--red)'] }[v] || [v, '#EEF1EE', 'var(--muted)']; return '<span class="badge" style="background:' + m[1] + ';color:' + m[2] + '">' + esc(m[0]) + '</span>'; },
+    ptype: function (v) { return v === 'REVERSAL' ? 'Koreksi/refund' : 'Pembayaran'; },
+    scope: function (v) { return v === 'ITEM' ? 'Item' : 'Transaksi'; }
+  };
+  var HTMLFMT = { st: 1, vs: 1 };
+  function cell(c, r) { var v = r[c[0]]; var f = c[2] && FMT[c[2]]; var out = f ? f(v) : v; return HTMLFMT[c[2]] ? out : esc(out == null ? '' : out); }
+  function plain(c, r) { var v = r[c[0]]; if (c[2] === 'rp' || c[2] === 'n') return Number(v || 0); if (c[2] === 'st') return v === 'VOID' ? 'Batal' : v === 'PAID' ? 'Lunas' : v; if (HTMLFMT[c[2]]) return v; var f = c[2] && FMT[c[2]]; return f ? f(v) : (v == null ? '' : v); }
+  function isNum(c) { return c[2] === 'rp' || c[2] === 'n'; }
+  function rangeFilters(st, extra) {
+    var t = today(); if (!st.from) { st.from = monthStart(t); st.to = t; }
+    return '<div class="grid"><label class="f">Dari tanggal<input class="input" type="date" id="qf" value="' + st.from + '" max="' + t + '"></label><label class="f">Sampai tanggal<input class="input" type="date" id="qt" value="' + st.to + '" max="' + t + '"></label>' +
+      '<label class="f">Perusahaan<select class="input"><option>MoneyFast</option></select></label><label class="f">Brand<select class="input" id="qb">' + brandOptions(st.brand) + '</select></label>' +
+      '<label class="f">Cabang<select class="input" id="qc">' + branchOptions(st.brand, st.branch, 'Semua cabang') + '</select></label>' + (extra || '') + '</div>';
+  }
+  function readRange(st) { st.from = $('#qf').value; st.to = $('#qt').value; st.brand = $('#qb').value; st.branch = $('#qc').value; if (!st.from || !st.to || st.from > st.to) throw new Error('Rentang tanggal tidak valid.'); if (diffDays(st.from, st.to) > 366) throw new Error('Rentang maksimal 1 tahun.'); }
+  function bindBrand() { var b = $('#qb'); if (b) b.onchange = function () { $('#qc').innerHTML = branchOptions(b.value, '', 'Semua cabang'); }; }
+  function exportBranches(title, list) {
+    var jobs = list.filter(function (x) { return x.rows.length > 1; }).map(function (x) { return api('export', { branch_id: x.branch.branch_id, title: title, rows: x.rows }).then(function () { return x.branch.name; }); });
+    if (!jobs.length) return Promise.reject(new Error('Tidak ada data untuk dikirim.'));
+    return Promise.all(jobs).then(function (names) { toast('Tersimpan di spreadsheet: ' + names.join(', ') + ' (sheet "' + title + '")'); });
+  }
+
+  /* ---- mesin laporan rinci ---- */
+  var REP = {
+    detail: { title: 'Detail Penjualan', type: 'detail', cols: [['date', 'Tanggal'], ['time', 'Jam'], ['order_no', 'No. transaksi'], ['_branch', 'Cabang'], ['order_type', 'Mode', 'ot'], ['table', 'Meja'], ['customer', 'Pelanggan'], ['cashier', 'Kasir'], ['items', 'Item', 'n'], ['subtotal', 'Subtotal', 'rp'], ['discount', 'Diskon', 'rp'], ['total', 'Total', 'rp'], ['methods', 'Metode bayar'], ['status', 'Status', 'st']],
+      filters: [['order_type', 'Mode penjualan', 'sel', OTL], ['status', 'Jenis penjualan', 'sel', { PAID: 'Lunas', VOID: 'Batal' }], ['methods', 'Metode pembayaran', 'text'], ['order_no', 'No. transaksi', 'text'], ['cashier', 'Nama kasir', 'text']], totals: ['items', 'subtotal', 'discount', 'total'] },
+    payments: { title: 'Pembayaran', type: 'payments', cols: [['date', 'Tanggal'], ['time', 'Jam'], ['order_no', 'No. transaksi'], ['_branch', 'Cabang'], ['method_label', 'Metode'], ['type', 'Tipe', 'ptype'], ['amount', 'Jumlah', 'rp'], ['tendered', 'Diterima', 'rp'], ['change', 'Kembalian', 'rp'], ['reference', 'Referensi'], ['cashier', 'Kasir']],
+      filters: [['type', 'Tipe pembayaran', 'sel', { PAYMENT: 'Pembayaran', REVERSAL: 'Koreksi/refund' }], ['method_label', 'Metode pembayaran', 'text']], totals: ['amount'], summaryBy: 'method_label' },
+    voids: { title: 'Batal & Void', type: 'voids', cols: [['date', 'Tanggal'], ['time', 'Jam'], ['order_no', 'No. transaksi'], ['_branch', 'Cabang'], ['order_type', 'Mode', 'ot'], ['scope', 'Lingkup', 'scope'], ['item', 'Item'], ['amount', 'Nilai', 'rp'], ['reason', 'Alasan'], ['requested_by', 'Diajukan'], ['approved_by', 'Disetujui oleh'], ['status', 'Status', 'vs']],
+      filters: [['order_no', 'No. transaksi', 'text'], ['requested_by', 'Nama kasir', 'text'], ['order_type', 'Tipe penjualan', 'sel', OTL], ['status', 'Status', 'sel', { APPROVED: 'Disetujui', PENDING: 'Menunggu', REJECTED: 'Ditolak' }]], totals: ['amount'] },
+    menurep: { title: 'Penjualan Menu', type: 'menu', cols: [['_rank', 'No.'], ['name', 'Menu'], ['category', 'Kategori'], ['_branch', 'Cabang'], ['qty', 'Terjual', 'n'], ['orders', 'Transaksi', 'n'], ['amount', 'Penjualan', 'rp']],
+      filters: [['category', 'Kategori', 'text'], ['_top', 'Jumlah menu terjual', 'sel', { '10': '10 teratas', '20': '20 teratas', '50': '50 teratas' }]], totals: ['qty', 'amount'], sortBy: 'qty' },
+    customers: { title: 'Data Pelanggan', type: 'customers', cols: [['name', 'Nama'], ['phone', 'No. HP'], ['email', 'Email'], ['_branch', 'Cabang'], ['visits', 'Kunjungan (periode)', 'n'], ['spend', 'Belanja (periode)', 'rp'], ['all_visits', 'Total kunjungan', 'n'], ['all_spend', 'Total belanja', 'rp'], ['last_visit', 'Terakhir datang']],
+      filters: [['name', 'Nama', 'text'], ['email', 'Email', 'text'], ['phone', 'No. HP', 'text']], totals: ['visits', 'spend'],
+      note: 'Pelanggan didaftarkan kasir di POS (tombol Pelanggan, isi nama & No. HP). Poin pelanggan bisa ditambahkan pada tahap berikutnya.' },
+    kehadiran: { title: 'Daftar Kehadiran', type: 'attendance', cols: [['date', 'Tanggal'], ['user_id', 'ID karyawan'], ['name', 'Nama'], ['role', 'Jabatan', 'role'], ['_branch', 'Cabang masuk'], ['in_time', 'Jam masuk'], ['_out_branch', 'Cabang pulang'], ['out_time', 'Jam pulang'], ['minutes', 'Durasi', 'min']],
+      filters: [['name', 'ID / Nama karyawan', 'text']], totals: [],
+      note: 'Karyawan absen dari layar login MoneyFast POS: isi ID & PIN lalu tekan "Absen masuk / pulang".' }
+  };
+  function reportView(key) {
+    return function (my) {
+      if (!linked().length) return noBranch(my);
+      var cfg = REP[key], st = S.rp[key] = S.rp[key] || { flt: {} }, res = null;
+      var extra = cfg.filters.map(function (f) {
+        var v = st.flt[f[0]] || '';
+        return f[2] === 'sel' ? '<label class="f">' + f[1] + '<select class="input" data-flt="' + f[0] + '"><option value="">Semua</option>' + Object.keys(f[3]).map(function (k) { return '<option value="' + k + '" ' + (v === k ? 'selected' : '') + '>' + esc(f[3][k]) + '</option>'; }).join('') + '</select></label>'
+          : '<label class="f">' + f[1] + '<input class="input" data-flt="' + f[0] + '" value="' + esc(v) + '" placeholder="Cari…"></label>';
+      }).join('');
+      setContent('<h1>' + cfg.title + '</h1><section class="card">' + rangeFilters(st, extra) + '<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn gold" id="qx" disabled>Kirim ke Spreadsheet</button><button class="btn primary" id="qs">Tampilkan</button></div></section>' +
+        (cfg.note ? '<div class="warn">' + esc(cfg.note) + '</div>' : '') + '<div id="qres"></div>', my);
+      bindBrand();
+      var rowsOf = function () {
+        var out = [];
+        res.branches.forEach(function (b) { if (b.ok) b.data.rows.forEach(function (r) { var x = Object.assign({ _branch: b.branch.name, _bid: b.branch.branch_id }, r); if (key === 'kehadiran') x._out_branch = r.out_time ? b.branch.name : ''; out.push(x); }); });
+        cfg.filters.forEach(function (f) {
+          var v = (st.flt[f[0]] || '').trim(); if (!v || f[0] === '_top') return;
+          out = out.filter(function (r) { var x = r[f[0]]; return f[2] === 'sel' ? String(x) === v : String(x == null ? '' : x).toLowerCase().indexOf(v.toLowerCase()) >= 0 || (f[0] === 'name' && String(r.user_id || '').toLowerCase().indexOf(v.toLowerCase()) >= 0); });
+        });
+        if (cfg.sortBy) out.sort(function (a, b) { return b[cfg.sortBy] - a[cfg.sortBy]; });
+        if (st.flt._top) out = out.slice(0, Number(st.flt._top));
+        out.forEach(function (r, i) { r._rank = i + 1; });
+        return out;
+      };
+      var draw = function () {
+        var rows = rowsOf(), tot = {};
+        cfg.totals.forEach(function (k) { tot[k] = rows.reduce(function (a, r) { return a + Number(r[k] || 0); }, 0); });
+        var summary = '';
+        if (cfg.summaryBy) {
+          var g = {}; rows.forEach(function (r) { var k = r[cfg.summaryBy]; g[k] = g[k] || { n: 0, amt: 0 }; g[k].n++; g[k].amt += Number(r.amount || 0); });
+          summary = '<section class="card"><h2 style="margin-bottom:12px">Ringkasan per metode</h2><div class="tw"><table style="min-width:420px"><thead><tr><th>Metode</th><th class="num">Jumlah transaksi</th><th class="num">Total bersih</th></tr></thead><tbody>' +
+            Object.keys(g).sort().map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="num">' + g[k].n + '</td><td class="num"><b>' + rp(g[k].amt) + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
+        }
+        var trunc = res.branches.some(function (b) { return b.ok && b.data.truncated; });
+        $('#qres').innerHTML = branchErrors(res) + summary + '<section class="card"><div class="row" style="margin-bottom:12px"><h2>Hasil · ' + fullDate(res.from) + ' – ' + fullDate(res.to) + '</h2><span class="sp"></span><span class="muted" style="font-size:13px">' + NF.format(rows.length) + ' baris</span></div>' +
+          (trunc ? '<div class="warn" style="margin-bottom:10px">Data terlalu banyak; hanya 5.000 baris pertama per cabang yang ditampilkan. Perkecil rentang tanggal.</div>' : '') +
+          '<div class="tw" style="max-height:620px;overflow:auto"><table style="min-width:' + Math.max(640, cfg.cols.length * 110) + 'px"><thead><tr>' + cfg.cols.map(function (c) { return '<th class="' + (isNum(c) ? 'num' : '') + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          (rows.length ? rows.slice(0, 2000).map(function (r) { return '<tr>' + cfg.cols.map(function (c) { return '<td class="' + (isNum(c) ? 'num' : '') + '">' + cell(c, r) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + cfg.cols.length + '" class="muted">Tidak ada data pada periode ini.</td></tr>') +
+          (cfg.totals.length && rows.length ? '<tr class="tot">' + cfg.cols.map(function (c, i) { return '<td class="' + (isNum(c) ? 'num' : '') + '">' + (i === 0 ? 'Total' : tot[c[0]] != null ? (c[2] === 'rp' ? rp(tot[c[0]]) : NF.format(tot[c[0]])) : '') + '</td>'; }).join('') + '</tr>' : '') +
+          '</tbody></table></div>' + (rows.length > 2000 ? '<p class="muted" style="font-size:13px">Tabel menampilkan 2.000 baris pertama. Semua baris tetap ikut saat "Kirim ke Spreadsheet".</p>' : '') + '</section>';
+        $('#qx').disabled = !rows.length;
+      };
+      $('#qs').onclick = function () {
+        try { readRange(st); } catch (e) { return toast(e.message, true); }
+        $$('[data-flt]').forEach(function (el) { st.flt[el.dataset.flt] = el.value; });
+        var b = this; busy(b, true);
+        api('report', { type: cfg.type, from: st.from, to: st.to, brand: st.brand, branch_ids: st.branch ? [st.branch] : null }).then(function (r) { busy(b, false); if (my !== seq) return; res = r; draw(); }).catch(function (e) { busy(b, false); fail(e); });
+      };
+      $$('[data-flt]').forEach(function (el) { el.onchange = function () { st.flt[el.dataset.flt] = el.value; if (res) draw(); }; });
+      $('#qx').onclick = function () {
+        var rows = rowsOf(), b = this, cols = cfg.cols.filter(function (c) { return c[0] !== '_rank'; });
+        var per = {}; rows.forEach(function (r) { (per[r._bid] = per[r._bid] || []).push(r); });
+        var list = Object.keys(per).map(function (bid) {
+          return { branch: S.branches.filter(function (x) { return x.branch_id === bid; })[0], rows: [cols.map(function (c) { return c[1]; })].concat(per[bid].map(function (r) { return cols.map(function (c) { return plain(c, r); }); })) };
+        });
+        busy(b, true); exportBranches(cfg.title + ' ' + res.from + ' sd ' + res.to, list).then(function () { busy(b, false); }).catch(function (e) { busy(b, false); fail(e); });
+      };
+      $('#qs').click();
+    };
+  }
+  S.rp = {};
+  Object.keys(REP).forEach(function (k) { VIEWS[k] = reportView(k); });
+
+  /* ---- Laba Rugi ---- */
+  VIEWS.pnl = function (my) {
+    if (!linked().length) return noBranch(my);
+    var st = S.rp.pnl = S.rp.pnl || {}, res = null;
+    setContent('<h1>Laba Rugi</h1><section class="card">' + rangeFilters(st) + '<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn gold" id="qx" disabled>Kirim ke Spreadsheet</button><button class="btn primary" id="qs">Tampilkan</button></div></section>' +
+      '<div class="warn">Harga modal (HPP) per menu belum dicatat, jadi Laba Rugi dihitung dari penjualan bersih dikurangi pengeluaran yang dicatat di cabang (bahan baku, gaji, sewa, dll.).</div><div id="qres"></div>', my);
+    bindBrand();
+    var stmt = function (x) {
+      var r = x.revenue, net = r.net - r.void_net, exp = x.expenses.reduce(function (a, e) { return a + e.amount; }, 0);
+      return { lines: [['Penjualan kotor', r.gross], ['Diskon & promo', -r.discounts], ['Batal / void', -r.void_net], ['Penjualan bersih', net, 1]].concat(x.expenses.map(function (e) { return ['Pengeluaran: ' + e.category, -e.amount]; })).concat([['Total pengeluaran', -exp, 1], ['LABA / RUGI', net - exp, 2]]), profit: net - exp, net: net, exp: exp, orders: r.orders };
+    };
+    $('#qs').onclick = function () {
+      try { readRange(st); } catch (e) { return toast(e.message, true); }
+      var b = this; busy(b, true);
+      api('report', { type: 'pnl', from: st.from, to: st.to, brand: st.brand, branch_ids: st.branch ? [st.branch] : null }).then(function (r) {
+        busy(b, false); if (my !== seq) return; res = r;
+        var ok = r.branches.filter(function (x) { return x.ok; });
+        var tot = { net: 0, exp: 0, profit: 0 };
+        var cards = ok.map(function (x) {
+          var s2 = stmt(x.data); tot.net += s2.net; tot.exp += s2.exp; tot.profit += s2.profit;
+          return '<section class="card" style="flex:1 1 360px"><h2 style="margin-bottom:12px">' + esc(x.branch.name) + '</h2><table><tbody>' + s2.lines.map(function (l) {
+            return '<tr' + (l[2] === 2 ? ' class="tot"' : '') + '><td style="' + (l[2] ? 'font-weight:800' : '') + '">' + esc(l[0]) + '</td><td class="num" style="' + (l[2] ? 'font-weight:800;' : '') + (l[1] < 0 ? 'color:var(--red)' : '') + '">' + (l[1] < 0 ? '−' + rp(-l[1]) : rp(l[1])) + '</td></tr>';
+          }).join('') + '</tbody></table></section>';
+        }).join('');
+        $('#qres').innerHTML = branchErrors(r) + (ok.length > 1 ? '<div class="big3"><div class="b3" style="background:var(--green);color:#fff"><span>Penjualan bersih (semua cabang)</span><strong>' + rp(tot.net) + '</strong></div><div class="b3" style="background:var(--ink);color:#fff"><span>Pengeluaran</span><strong>' + rp(tot.exp) + '</strong></div><div class="b3" style="background:var(--gold-b)"><span>Laba / rugi</span><strong>' + rp(tot.profit) + '</strong></div></div>' : '') +
+          '<div class="row" style="align-items:flex-start;gap:20px">' + (cards || '<p class="muted">Tidak ada data.</p>') + '</div>';
+        $('#qx').disabled = !ok.length;
+      }).catch(function (e) { busy(b, false); fail(e); });
+    };
+    $('#qx').onclick = function () {
+      var b = this; busy(b, true);
+      var list = res.branches.filter(function (x) { return x.ok; }).map(function (x) { return { branch: x.branch, rows: [['Pos', 'Jumlah']].concat(stmt(x.data).lines.map(function (l) { return [l[0], l[1]]; })) }; });
+      exportBranches('Laba Rugi ' + res.from + ' sd ' + res.to, list).then(function () { busy(b, false); }).catch(function (e) { busy(b, false); fail(e); });
+    };
+    $('#qs').click();
+  };
+
+  /* ---- pemilih cabang tunggal untuk pengaturan ---- */
+  S.ms = { branch: '' };
+  function pickBranch() { if (!S.ms.branch || !linked().some(function (b) { return b.branch_id === S.ms.branch; })) S.ms.branch = (linked()[0] || {}).branch_id || ''; return S.ms.branch; }
+  function branchBar(title, btn) {
+    return '<div class="row"><h1>' + title + '</h1><span class="sp"></span><label class="row" style="font-weight:600;font-size:14px">Cabang <select class="input" id="msb" style="min-width:240px;width:auto">' + linked().map(function (b) { return '<option value="' + b.branch_id + '" ' + (S.ms.branch === b.branch_id ? 'selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') + '</select></label>' + (btn || '') + '</div>';
+  }
+  function bindBranchBar() { var e = $('#msb'); if (e) e.onchange = function () { S.ms.branch = e.value; go(S.view); }; }
+  function formModal(title, fields, data, onSave) {
+    var m = $('#modal');
+    m.innerHTML = '<div class="mb"><form class="md" id="mf" autocomplete="off"><h2>' + esc(title) + '</h2>' + fields.map(function (f) {
+      var v = data[f.k] == null ? (f.def != null ? f.def : '') : data[f.k];
+      if (f.t === 'bool') return '<label class="row" style="font-size:14px"><input type="checkbox" data-k="' + f.k + '" ' + (v === true || String(v).toUpperCase() === 'TRUE' ? 'checked' : '') + '> ' + esc(f.l) + '</label>';
+      if (f.t === 'sel') return '<label class="f">' + esc(f.l) + '<select class="input" data-k="' + f.k + '">' + Object.keys(f.o).map(function (k) { return '<option value="' + esc(k) + '" ' + (String(v) === k ? 'selected' : '') + '>' + esc(f.o[k]) + '</option>'; }).join('') + '</select></label>';
+      return '<label class="f">' + esc(f.l) + (f.h ? ' <span class="muted" style="font-weight:400">' + esc(f.h) + '</span>' : '') + '<input class="input" data-k="' + f.k + '" type="' + (f.t === 'date' ? 'date' : 'text') + '" ' + (f.t === 'num' ? 'inputmode="numeric"' : '') + ' ' + (f.ro ? 'disabled' : '') + ' value="' + esc(f.t === 'date' ? String(v).slice(0, 10) : v) + '" ' + (f.ph ? 'placeholder="' + esc(f.ph) + '"' : '') + '></label>';
+    }).join('') + '<div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="mx">Batal</button><button class="btn primary" id="mok" type="submit">Simpan</button></div></form></div>';
+    $('#mx').onclick = function () { m.innerHTML = ''; };
+    $('#mf').onsubmit = function (e) {
+      e.preventDefault(); var d = Object.assign({}, data);
+      $$('#mf [data-k]').forEach(function (el) { d[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+      fields.forEach(function (f) { if (f.t === 'num') d[f.k] = Number(String(d[f.k]).replace(/[^\d.-]/g, '')) || 0; });
+      var b = $('#mok'); busy(b, true);
+      onSave(d).then(function () { m.innerHTML = ''; }).catch(function (er) { busy(b, false); fail(er); });
+    };
+  }
+  function yes(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+  function masterView(o) {
+    return function (my) {
+      if (!linked().length) return noBranch(my);
+      var bid = pickBranch();
+      setContent(branchBar(o.title, '<button class="btn primary" id="madd">+ ' + o.one + '</button>') + '<div class="loading">Memuat…</div>', my); bindBranchBar();
+      var load = o.extra ? Promise.all([api('master.list', { branch_id: bid, entity: o.entity }), o.extra(bid)]) : api('master.list', { branch_id: bid, entity: o.entity }).then(function (r) { return [r]; });
+      load.then(function (r) {
+        var rows = r[0], ex = r[1]; if (my !== seq) return;
+        var q = S.ms['q_' + o.entity] || '';
+        var shown = rows.filter(function (x) { return !q || String(x.name || '').toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+        if (o.sort) shown.sort(o.sort(ex));
+        setContent(branchBar(o.title, '<button class="btn primary" id="madd">+ ' + o.one + '</button>') + '<section class="card"><div class="row" style="margin-bottom:14px"><input class="input" id="mq" placeholder="Cari nama…" value="' + esc(q) + '" style="max-width:360px"><span class="sp"></span><span class="muted" style="font-size:14px">' + o.title + ' <b style="color:var(--ink)">' + shown.length + '</b> data</span></div>' +
+          '<div class="tw" style="max-height:640px;overflow:auto"><table style="min-width:' + Math.max(600, o.cols.length * 130) + 'px"><thead><tr><th>No.</th>' + o.cols.map(function (c) { return '<th class="' + (c[2] === 'rp' ? 'num' : '') + '">' + c[1] + '</th>'; }).join('') + '<th><span style="position:absolute;left:-9999px">Aksi</span></th></tr></thead><tbody>' +
+          (shown.length ? shown.map(function (x, i) { return '<tr><td>' + (i + 1) + '.</td>' + o.cols.map(function (c) { return '<td class="' + (c[2] === 'rp' ? 'num' : '') + '">' + (c[3] ? c[3](x, ex) : esc(c[2] === 'rp' ? rp(x[c[0]]) : x[c[0]])) + '</td>'; }).join('') + '<td style="white-space:nowrap"><button class="btn sm" data-ed="' + i + '">Ubah</button></td></tr>'; }).join('') : '<tr><td colspan="' + (o.cols.length + 2) + '" class="muted">Belum ada data.</td></tr>') +
+          '</tbody></table></div></section>' + (o.note ? '<div class="warn">' + o.note + '</div>' : ''), my);
+        bindBranchBar();
+        $('#mq').onchange = function () { S.ms['q_' + o.entity] = this.value; go(S.view); };
+        var save = function (d) { return api('master.save', { branch_id: bid, entity: o.entity, data: o.pre ? o.pre(d) : d }).then(function () { toast(o.one + ' disimpan'); go(S.view); }); };
+        $('#madd').onclick = function () { formModal('Tambah ' + o.one.toLowerCase(), o.fields(ex, true), o.def || {}, save); };
+        $$('[data-ed]').forEach(function (b) { b.onclick = function () { var x = shown[Number(b.dataset.ed)]; formModal('Ubah ' + o.one.toLowerCase(), o.fields(ex, false), x, save); }; });
+      }).catch(function (e) { setContent(branchBar(o.title) + '<div class="err">' + esc(e.message) + '</div>', my); bindBranchBar(); });
+    };
+  }
+  var catsOf = function (bid) { return api('master.list', { branch_id: bid, entity: 'Categories' }); };
+  var catName = function (ex, id) { var c = (ex || []).filter(function (c) { return c.category_id === id; })[0]; return c ? c.name : id; };
+  VIEWS.menu = masterView({ title: 'Menu', one: 'Menu', entity: 'Products', extra: catsOf,
+    sort: function (ex) { return function (a, b) { return String(catName(ex, a.category_id)).localeCompare(catName(ex, b.category_id)) || String(a.name).localeCompare(b.name); }; },
+    cols: [['name', 'Nama menu'], ['category_id', 'Kategori', '', function (x, ex) { return esc(catName(ex, x.category_id)); }], ['price', 'Harga', 'rp'], ['available', 'Ketersediaan', '', function (x) { return yes(x.available) ? '<span class="badge" style="background:var(--green-l);color:var(--green-d)">Tersedia</span>' : '<span class="badge" style="background:var(--red-l);color:var(--red)">Habis</span>'; }], ['active', 'Status', '', function (x) { return yes(x.active) ? 'Aktif' : '<span class="muted">Arsip</span>'; }]],
+    fields: function (ex) { var o = {}; (ex || []).forEach(function (c) { o[c.category_id] = c.name; }); return [{ k: 'name', l: 'Nama menu *' }, { k: 'category_id', l: 'Kategori', t: 'sel', o: o }, { k: 'price', l: 'Harga (Rp) *', t: 'num' }, { k: 'sku', l: 'SKU / kode', h: '(opsional)' }, { k: 'available', l: 'Tersedia (tidak habis)', t: 'bool', def: true }, { k: 'active', l: 'Aktif (tampil di kasir)', t: 'bool', def: true }]; },
+    def: { available: true, active: true },
+    note: 'Menu & harga diatur per cabang. Perubahan langsung berlaku di kasir cabang itu setelah kasir menekan "Muat ulang".' });
+  VIEWS.kategori = masterView({ title: 'Kategori', one: 'Kategori', entity: 'Categories',
+    sort: function () { return function (a, b) { return Number(a.sort || 0) - Number(b.sort || 0); }; },
+    cols: [['name', 'Nama kategori'], ['station', 'Tiket ke', '', function (x) { return esc(STATION_L[x.station] || x.station); }], ['sort', 'Urutan'], ['active', 'Status', '', function (x) { return yes(x.active) ? 'Aktif' : '<span class="muted">Arsip</span>'; }]],
+    fields: function () { return [{ k: 'name', l: 'Nama kategori *' }, { k: 'station', l: 'Tiket pesanan dikirim ke', t: 'sel', o: { KITCHEN: 'Dapur', BAR: 'Bar', NONE: 'Tanpa tiket' } }, { k: 'sort', l: 'Urutan tampil', t: 'num' }, { k: 'active', l: 'Aktif', t: 'bool', def: true }]; },
+    def: { station: 'KITCHEN', sort: 10, active: true } });
+  VIEWS.promosi = masterView({ title: 'Promosi', one: 'Promosi', entity: 'Promos',
+    cols: [['name', 'Nama promosi'], ['type', 'Tipe promosi', '', function (x) { return x.type === 'PERCENT' ? 'Diskon nota (%)' : 'Potongan nota (Rp)'; }], ['value', 'Nilai', '', function (x) { return x.type === 'PERCENT' ? esc(x.value) + '%' : rp(x.value); }], ['min_subtotal', 'Min. belanja', 'rp'], ['start_date', 'Mulai', '', function (x) { return esc(String(x.start_date || '').slice(0, 10) || '—'); }], ['end_date', 'Berakhir', '', function (x) { return esc(String(x.end_date || '').slice(0, 10) || '—'); }], ['active', 'Status', '', function (x) { return yes(x.active) ? '<span class="badge" style="background:var(--green-l);color:var(--green-d)">Aktif</span>' : '<span class="muted">Nonaktif</span>'; }]],
+    fields: function () { return [{ k: 'name', l: 'Nama promosi *' }, { k: 'type', l: 'Tipe potongan', t: 'sel', o: { PERCENT: 'Persen (%) dari total nota', AMOUNT: 'Potongan Rupiah (Rp)' } }, { k: 'value', l: 'Nilai', h: '(10 = 10% atau Rp10)', t: 'num' }, { k: 'min_subtotal', l: 'Minimal belanja (Rp)', t: 'num' }, { k: 'start_date', l: 'Tanggal mulai', t: 'date' }, { k: 'end_date', l: 'Tanggal berakhir', t: 'date' }, { k: 'active', l: 'Aktif', t: 'bool', def: true }]; },
+    def: { type: 'PERCENT', active: true },
+    note: 'Promo aktif muncul di kasir cabang sebagai pilihan promo pada pesanan, selama tanggal berlaku dan minimal belanja terpenuhi.' });
+
+  /* ---- Metode pembayaran ---- */
+  VIEWS.metode = function (my) {
+    if (!linked().length) return noBranch(my);
+    var bid = pickBranch();
+    setContent(branchBar('Metode Pembayaran') + '<div class="loading">Memuat…</div>', my); bindBranchBar();
+    api('master.list', { branch_id: bid, entity: 'Settings' }).then(function (r) {
+      if (my !== seq) return;
+      var off = String(r.settings.PAYMENT_METHODS_OFF || '').split(',').map(function (x) { return x.trim(); });
+      setContent(branchBar('Metode Pembayaran') + '<section class="card"><p class="muted" style="margin-top:0">Pilih metode bayar yang bisa dipakai kasir di cabang ini.</p><div class="tw"><table style="min-width:420px"><thead><tr><th>Nama metode</th><th>Tipe</th><th>Aktif</th></tr></thead><tbody>' +
+        Object.keys(r.payment_methods).map(function (k) { return '<tr><td><b>' + esc(r.payment_methods[k]) + '</b></td><td>' + (k === 'TUNAI' ? 'Tunai' : 'Non tunai') + '</td><td><label class="row"><input type="checkbox" data-pm="' + k + '" ' + (off.indexOf(k) < 0 ? 'checked' : '') + '> ' + (off.indexOf(k) < 0 ? 'Aktif' : 'Nonaktif') + '</label></td></tr>'; }).join('') +
+        '</tbody></table></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" id="pmok">Simpan</button></div></section>', my);
+      bindBranchBar();
+      $('#pmok').onclick = function () {
+        var offs = $$('[data-pm]').filter(function (c) { return !c.checked; }).map(function (c) { return c.dataset.pm; });
+        if (offs.length === Object.keys(r.payment_methods).length) return toast('Minimal satu metode harus aktif.', true);
+        var b = this; busy(b, true);
+        api('master.save', { branch_id: bid, entity: 'Settings', data: { PAYMENT_METHODS_OFF: offs.join(',') } }).then(function () { toast('Metode pembayaran disimpan'); go('metode'); }).catch(function (e) { busy(b, false); fail(e); });
+      };
+    }).catch(function (e) { setContent(branchBar('Metode Pembayaran') + '<div class="err">' + esc(e.message) + '</div>', my); bindBranchBar(); });
+  };
+
+  /* ---- Printer & tampilan struk ---- */
+  VIEWS.printer = function (my) {
+    if (!linked().length) return noBranch(my);
+    var bid = pickBranch();
+    setContent(branchBar('Pengaturan Printer') + '<div class="loading">Memuat…</div>', my); bindBranchBar();
+    api('master.list', { branch_id: bid, entity: 'Settings' }).then(function (r) {
+      if (my !== seq) return;
+      var s = r.settings;
+      var prev = function () {
+        var w = $('#pp') ? $('#pp').value : String(s.PRINT_PAPER || '58'), cols = w === '80' ? 42 : 30;
+        var line = new Array(cols + 1).join('-');
+        var nm = $('#pn') ? $('#pn').value : s.OUTLET_NAME, ad = $('#pa') ? $('#pa').value : s.OUTLET_ADDRESS, ph = $('#ph') ? $('#ph').value : s.OUTLET_PHONE, ft = $('#pf') ? $('#pf').value : s.RECEIPT_FOOTER;
+        var lr = function (l, r) { return l + new Array(Math.max(1, cols - l.length - r.length) + 1).join(' ') + r; };
+        var ctr = function (x) { var t = String(x || ''); return new Array(Math.max(0, Math.floor((cols - t.length) / 2)) + 1).join(' ') + t; };
+        $('#prev').textContent = [ctr(nm), ctr(ad), ctr('WA ' + ph), line, lr('No', (s.ORDER_PREFIX || 'WAM') + '-…-0001'), lr('Tipe', 'TAKE AWAY'), line, 'Contoh Menu A', lr(' 2 x 15.000', '30.000'), 'Contoh Menu B', lr(' 1 x 10.000', '10.000'), line, lr('TOTAL', 'Rp40.000'), lr('Tunai', '50.000'), lr('Kembali', '10.000'), line, ctr(ft)].join('\n');
+        $('#tik').textContent = ['DAPUR', 'TAKE AWAY', line, 'No  ' + (s.ORDER_PREFIX || 'WAM') + '-…-0001', line, '2 x Contoh Menu A', '1 x Contoh Menu B', line].join('\n');
+        $('#prev').style.width = $('#tik').style.width = (w === '80' ? 300 : 230) + 'px';
+      };
+      setContent(branchBar('Pengaturan Printer') + '<div class="row" style="align-items:flex-start;gap:20px"><section class="card" style="flex:2 1 380px;display:flex;flex-direction:column;gap:12px"><h2>Isi struk & kertas</h2>' +
+        '<label class="f">Nama outlet di struk<input class="input" id="pn" value="' + esc(s.OUTLET_NAME) + '"></label><label class="f">Alamat<input class="input" id="pa" value="' + esc(s.OUTLET_ADDRESS) + '"></label>' +
+        '<label class="f">No. WhatsApp<input class="input" id="ph" value="' + esc(s.OUTLET_PHONE) + '"></label><label class="f">Catatan bawah struk<input class="input" id="pf" value="' + esc(s.RECEIPT_FOOTER) + '"></label>' +
+        '<label class="f">Ukuran kertas bawaan<select class="input" id="pp"><option value="58" ' + (String(s.PRINT_PAPER) !== '80' ? 'selected' : '') + '>58 mm</option><option value="80" ' + (String(s.PRINT_PAPER) === '80' ? 'selected' : '') + '>80 mm</option></select></label>' +
+        '<div class="warn">Koneksi printer (Bluetooth / RawBT / USB) dipilih di tiap tablet lewat menu <b>Printer</b> di MoneyFast POS, karena printer terhubung ke perangkat masing-masing. Station: <b>Kasir</b> (struk), <b>Dapur</b> & <b>Bar</b> (tiket pesanan).</div>' +
+        '<div class="row" style="justify-content:flex-end"><button class="btn primary" id="psave">Simpan</button></div></section>' +
+        '<section class="card" style="flex:1 1 300px"><h2 style="margin-bottom:12px">Tampilan cetakan</h2><div class="row" style="align-items:flex-start;gap:16px"><div><div class="muted" style="font-size:12px;margin-bottom:6px">Struk kasir</div><pre id="prev" style="background:#fff;border:1px dashed #CDD5CF;padding:10px;font-size:11px;line-height:1.35;margin:0;white-space:pre;overflow:hidden"></pre></div><div><div class="muted" style="font-size:12px;margin-bottom:6px">Tiket dapur / bar</div><pre id="tik" style="background:#fff;border:1px dashed #CDD5CF;padding:10px;font-size:11px;line-height:1.35;margin:0;white-space:pre;overflow:hidden"></pre></div></div></section></div>', my);
+      bindBranchBar(); prev();
+      ['#pn', '#pa', '#ph', '#pf', '#pp'].forEach(function (id) { $(id).oninput = $(id).onchange = prev; });
+      $('#psave').onclick = function () {
+        var b = this; busy(b, true);
+        api('master.save', { branch_id: bid, entity: 'Settings', data: { OUTLET_NAME: $('#pn').value, OUTLET_ADDRESS: $('#pa').value, OUTLET_PHONE: $('#ph').value, RECEIPT_FOOTER: $('#pf').value, PRINT_PAPER: $('#pp').value } })
+          .then(function () { busy(b, false); toast('Pengaturan cetak disimpan'); }).catch(function (e) { busy(b, false); fail(e); });
+      };
+    }).catch(function (e) { setContent(branchBar('Pengaturan Printer') + '<div class="err">' + esc(e.message) + '</div>', my); bindBranchBar(); });
+  };
+
+  /* ---- Generate OTP ---- */
+  var otpTimer = null;
+  VIEWS.otp = function (my) {
+    if (!linked().length) return noBranch(my);
+    var bid = pickBranch();
+    setContent('<div class="row" style="align-items:flex-start;gap:20px"><section class="card" style="flex:3 1 440px;display:flex;flex-direction:column;gap:14px"><h1 style="font-size:20px">Generate OTP</h1>' +
+      '<label class="f">Cabang<select class="input" id="ob">' + linked().map(function (b) { return '<option value="' + b.branch_id + '" ' + (bid === b.branch_id ? 'selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f">No. transaksi *<input class="input" id="on" placeholder="contoh WAM-20261205-0012" autocomplete="off" style="text-transform:uppercase"></label>' +
+      '<label class="f">Tipe OTP *<select class="input" id="ok"><option value="BATAL">Batalkan pesanan</option><option value="VOID">Penjualan void</option><option value="VOID_LAMPAU">Penjualan void di tanggal lampau</option></select></label>' +
+      '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Kode OTP<div style="display:flex;border:2px solid var(--gold);border-radius:10px;overflow:hidden"><button type="button" class="btn" id="ocp" style="border:0;border-radius:0;background:var(--gold-l)" disabled>Salin</button><span id="oc" style="flex:1;padding:10px 16px;font-size:26px;font-weight:800;letter-spacing:.3em">——————</span><span id="ott" style="display:flex;align-items:center;padding:0 14px;font-weight:700;color:var(--red);background:#FDF2F2">00:00</span></div><span id="oinfo" class="muted" style="font-weight:400"></span></div>' +
+      '<div class="row" style="justify-content:flex-end"><button class="btn primary" id="ogo">Generate OTP</button></div></section>' +
+      '<aside class="card" style="flex:2 1 280px;background:var(--ink);color:#fff"><h2 style="color:var(--gold-b);margin-bottom:12px">Cara kerja</h2><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;color:#E6ECE8"><li>Kasir menekan <b>Batalkan</b> di MoneyFast POS dan memberi tahu No. transaksi.</li><li>Owner membuat kode di halaman ini, lalu <b>Salin</b> dan kirim ke kasir (WA/telepon).</li><li>Kasir mengetik kode di kolom <b>Kode OTP</b> pada layar pembatalan.</li><li>Kode berlaku 5 menit, sekali pakai, khusus transaksi itu. Hasilnya tercatat di laporan <b>Batal &amp; Void</b>.</li></ol></aside></div>', my);
+    $('#ob').onchange = function () { S.ms.branch = this.value; };
+    $('#ogo').onclick = function () {
+      var no = $('#on').value.trim().toUpperCase(); if (!no) return toast('Isi No. transaksi.', true);
+      var b = this; busy(b, true);
+      api('otp.create', { branch_id: $('#ob').value, order_no: no, kind: $('#ok').value }).then(function (r) {
+        busy(b, false); if (my !== seq) return;
+        $('#oc').textContent = r.code.slice(0, 3) + ' ' + r.code.slice(3); $('#ocp').disabled = false;
+        $('#oinfo').textContent = r.kind_label + ' · ' + r.order_no + ' · total ' + rp(r.total) + ' · ' + (r.status === 'PAID' ? 'lunas' : r.status) + ' · ' + r.business_date;
+        $('#ocp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(r.code) : Promise.reject()).then(function () { toast('Kode disalin'); }).catch(function () { toast('Salin manual: ' + r.code); }); };
+        var end = Date.now() + r.expires_in * 1000; clearInterval(otpTimer);
+        otpTimer = setInterval(function () { var s2 = Math.max(0, Math.round((end - Date.now()) / 1000)); var el = $('#ott'); if (!el) return clearInterval(otpTimer); el.textContent = ('0' + Math.floor(s2 / 60)).slice(-2) + ':' + ('0' + s2 % 60).slice(-2); if (!s2) { clearInterval(otpTimer); $('#oc').textContent = 'kedaluwarsa'; $('#ocp').disabled = true; } }, 500);
+      }).catch(function (e) { busy(b, false); fail(e); });
+    };
+  };
+
+  /* ---- Email notifikasi ---- */
+  VIEWS.notif = function (my) {
+    if (!linked().length) return noBranch(my);
+    setContent('<div class="row"><h1>Email Notifikasi</h1><span class="sp"></span><button class="btn primary" id="nadd">+ Email</button></div><div class="loading">Memuat…</div>', my);
+    api('notif.list').then(function (list) {
+      if (my !== seq) return;
+      var bn = function (id) { var b = S.branches.filter(function (x) { return x.branch_id === id; })[0]; return b ? b.name : id; };
+      var yesno = function (v) { return v ? '<span class="badge" style="background:var(--green-l);color:var(--green-d)">Aktif</span>' : '<span class="muted">—</span>'; };
+      setContent('<div class="row"><h1>Email Notifikasi</h1><span class="sp"></span><button class="btn primary" id="nadd">+ Email</button></div><section class="card"><div class="tw"><table style="min-width:680px"><thead><tr><th>Email</th><th>Cabang</th><th>Tutup toko</th><th>Ringkasan harian</th><th>Ringkasan bulanan</th><th><span style="position:absolute;left:-9999px">Aksi</span></th></tr></thead><tbody>' +
+        (list.length ? list.map(function (n, i) { return '<tr><td><b>' + esc(n.email) + '</b></td><td>' + esc(bn(n.branch_id)) + '</td><td>' + yesno(n.close) + '</td><td>' + yesno(n.daily) + '</td><td>' + yesno(n.monthly) + '</td><td style="white-space:nowrap"><button class="btn sm" data-ne="' + i + '">Ubah</button> <button class="btn sm" data-nd="' + i + '">Hapus</button></td></tr>'; }).join('') : '<tr><td colspan="6" class="muted">Belum ada email notifikasi.</td></tr>') +
+        '</tbody></table></div></section><div class="warn"><b>Tutup toko</b>: dikirim server cabang saat kasir menutup shift. <b>Ringkasan harian</b>: H+1 setiap pukul 07.00. <b>Ringkasan bulanan</b>: tanggal 1 pukul 07.00.</div>', my);
+      var form = function (n) {
+        var o = {}; linked().forEach(function (b) { o[b.branch_id] = b.name; });
+        formModal(n.notif_id ? 'Ubah email notifikasi' : 'Tambah email notifikasi', [{ k: 'email', l: 'Email *', ph: 'nama@gmail.com' }, { k: 'branch_id', l: 'Cabang *', t: 'sel', o: o }, { k: 'close', l: 'Tutup toko (setelah shift ditutup)', t: 'bool' }, { k: 'daily', l: 'Ringkasan harian (H+1 pukul 07.00)', t: 'bool' }, { k: 'monthly', l: 'Ringkasan bulanan (tanggal 1 pukul 07.00)', t: 'bool' }],
+          Object.assign({ branch_id: pickBranch(), close: true, daily: true, monthly: true }, n), function (d) { return api('notif.save', { data: d }).then(function (r) { toast('Email notifikasi disimpan'); if (r.warning) toast(r.warning, true); go('notif'); }); });
+      };
+      $('#nadd').onclick = function () { form({}); };
+      $$('[data-ne]').forEach(function (b) { b.onclick = function () { form(list[Number(b.dataset.ne)]); }; });
+      $$('[data-nd]').forEach(function (b) { b.onclick = function () { var n = list[Number(b.dataset.nd)]; if (!confirmBox('Hapus notifikasi untuk ' + n.email + '?')) return; busy(b, true); api('notif.delete', { notif_id: n.notif_id }).then(function () { toast('Dihapus'); go('notif'); }).catch(function (e) { busy(b, false); fail(e); }); }; });
+    }).catch(function (e) { setContent('<h1>Email Notifikasi</h1><div class="err">' + esc(e.message) + '</div>', my); });
+  };
+
+  /* ---- Data karyawan ---- */
+  VIEWS.karyawan = function (my) {
+    if (!linked().length) return noBranch(my);
+    var st = S.ms.kar = S.ms.kar || { branch: '', q: '' };
+    var head = '<div class="row"><h1>Data Karyawan</h1><span class="sp"></span><button class="btn primary" id="kadd">+ Karyawan</button></div>';
+    setContent(head + '<div class="loading">Memuat…</div>', my);
+    api('employees', { branch_ids: st.branch ? [st.branch] : null }).then(function (res) {
+      if (my !== seq) return;
+      var rows = []; res.branches.forEach(function (b) { if (b.ok) b.data.rows.forEach(function (u) { rows.push(Object.assign({ _branch: b.branch.name, _bid: b.branch.branch_id }, u)); }); });
+      var q = st.q.toLowerCase(); var shown = rows.filter(function (u) { return !q || (u.user_id + ' ' + u.name).toLowerCase().indexOf(q) >= 0; });
+      setContent(head + branchErrors(res) + '<section class="card"><div class="row" style="margin-bottom:14px"><select class="input" id="kb" style="max-width:240px">' + branchOptions('', st.branch, 'Semua cabang') + '</select><input class="input" id="kq" placeholder="Cari ID atau nama karyawan" value="' + esc(st.q) + '" style="max-width:340px"><span class="sp"></span><span class="muted" style="font-size:14px">Karyawan <b style="color:var(--ink)">' + shown.length + '</b> data</span></div>' +
+        '<div class="tw"><table style="min-width:760px"><thead><tr><th>No.</th><th>ID karyawan</th><th>Nama</th><th>Cabang</th><th>Jabatan</th><th>Station</th><th>Status</th><th><span style="position:absolute;left:-9999px">Aksi</span></th></tr></thead><tbody>' +
+        (shown.length ? shown.map(function (u, i) { return '<tr><td>' + (i + 1) + '.</td><td><b>' + esc(u.user_id) + '</b></td><td>' + esc(u.name) + '</td><td>' + esc(u._branch) + '</td><td>' + esc(ROLE_L[u.role] || u.role) + '</td><td>' + esc(STATION_L[u.station] || u.station) + '</td><td>' + (yes(u.active) ? 'Aktif' : '<span class="muted">Nonaktif</span>') + '</td><td><button class="btn sm" data-ke="' + i + '">Ubah</button></td></tr>'; }).join('') : '<tr><td colspan="8" class="muted">Belum ada karyawan.</td></tr>') +
+        '</tbody></table></div></section><div class="warn">ID & PIN karyawan dipakai untuk masuk ke MoneyFast POS dan untuk absen masuk/pulang di layar login POS.</div>', my);
+      $('#kb').onchange = function () { st.branch = this.value; go('karyawan'); };
+      $('#kq').oninput = function () { st.q = this.value; clearTimeout(st.t); st.t = setTimeout(function () { go('karyawan'); }, 400); };
+      var form = function (u) {
+        var bo = {}; linked().forEach(function (b) { bo[b.branch_id] = b.name; });
+        var fields = (u.user_id ? [{ k: 'user_id', l: 'ID karyawan', ro: true }] : [{ k: '_bid', l: 'Cabang *', t: 'sel', o: bo }]).concat([{ k: 'name', l: 'Nama *' }, { k: 'role', l: 'Jabatan', t: 'sel', o: { KASIR: 'Kasir', DAPUR: 'Dapur/Bar', SPV: 'SPV', ADMIN: 'Admin', OWNER: 'Owner' } },
+          { k: 'station', l: 'Station (untuk Dapur/Bar)', t: 'sel', o: { ALL: 'Semua', KITCHEN: 'Dapur', BAR: 'Bar' } }, { k: 'pin', l: u.user_id ? 'PIN baru' : 'PIN *', h: u.user_id ? '(kosongkan bila tidak diganti)' : '(4–8 angka)', ph: '••••' }, { k: 'active', l: 'Aktif', t: 'bool', def: true }]);
+        formModal(u.user_id ? 'Ubah karyawan' : 'Tambah karyawan', fields, Object.assign({ _bid: st.branch || pickBranch(), role: 'KASIR', station: 'ALL', active: true }, u, { pin: '' }), function (d) {
+          var data = { user_id: d.user_id, name: d.name, email: d.email || '', role: d.role, station: d.station, active: d.active, pin: d.pin };
+          return api('master.save', { branch_id: d._bid, entity: 'Users', data: data }).then(function (r) { toast('Karyawan disimpan' + (r && r.user_id && !d.user_id ? ' dengan ID ' + r.user_id : '')); go('karyawan'); });
+        });
+        var pin = $('#mf [data-k="pin"]'); if (pin) { pin.setAttribute('inputmode', 'numeric'); pin.setAttribute('autocomplete', 'new-password'); pin.style.webkitTextSecurity = 'disc'; }
+      };
+      $('#kadd').onclick = function () { form({}); };
+      $$('[data-ke]').forEach(function (b) { b.onclick = function () { form(shown[Number(b.dataset.ke)]); }; });
+    }).catch(function (e) { setContent(head + '<div class="err">' + esc(e.message) + '</div>', my); });
+  };
 
   /* ---- mulai ---- */
   function start() {
