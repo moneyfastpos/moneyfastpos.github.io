@@ -353,6 +353,7 @@ function renderLogin() {
       '<label class="f">PIN</label><div class="pindots" id="dots"></div>' +
       '<div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map(function (k) { return '<button data-k="' + k + '">' + k + '</button>'; }).join('') + '</div>' +
       '<button class="btn primary block lg" id="go" style="margin-top:12px">Masuk</button>' +
+      (APP_MODE !== 'DASH' ? '<button class="btn block" id="absen" style="margin-top:8px">🕘 Absen masuk / pulang</button>' : '') +
       (window.SYS_LOGO ? '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px"><img src="' + window.SYS_LOGO + '" alt="" style="width:28px;height:28px"><b style="font-size:13px">' + esc(window.SYS_NAME || '') + '</b></div>' : '') +
       '<div class="muted" style="font-size:11px;margin-top:6px;text-align:center">v' + esc(info.version || '') + '</div></div></div>';
     var dots = function () { $('#dots').innerHTML = pin.split('').map(function () { return '<i></i>'; }).join(''); };
@@ -370,6 +371,17 @@ function renderLogin() {
       }).catch(function (e) { busy(btn, false); fail(e); });
     };
     $('#go').onclick = function () { doLogin({ mode: 'pin', userId: $('#uid').value.trim().toUpperCase(), pin: pin }, $('#go')); };
+    if ($('#absen')) $('#absen').onclick = function () {
+      var uid = $('#uid').value.trim().toUpperCase();
+      if (!uid || pin.length < 4) return toast('Isi ID pengguna dan PIN dulu, lalu tekan Absen.', 'err');
+      var b = $('#absen'); busy(b, true);
+      gs('absen', { userId: uid, pin: pin }).then(function (r) {
+        busy(b, false); pin = ''; dots();
+        if (!r.ok) return toast(r.error, 'err');
+        var d = r.data;
+        var am = modal(d.status === 'MASUK' ? 'Absen masuk tercatat' : 'Absen pulang tercatat', '<p style="font-size:18px"><b>' + esc(d.name) + '</b></p><p>' + (d.status === 'MASUK' ? 'Masuk pukul <b>' + esc(d.time) + '</b>. Selamat bekerja!' : 'Pulang pukul <b>' + esc(d.time) + '</b> (masuk ' + esc(d.in_time) + '). Terima kasih!') + '</p>', '<button class="btn primary" data-x>OK</button>'); am.q('[data-x]').onclick = am.close;
+      }).catch(function (e) { busy(b, false); fail(e); });
+    };
     if ($('#g')) $('#g').onclick = function () { doLogin({ mode: 'google' }, $('#g')); };
     document.onkeydown = function (e) {
       if (!$('#dots') || document.activeElement === $('#uid')) { if (e.key === 'Enter' && $('#go')) $('#go').click(); return; }
@@ -856,12 +868,13 @@ function voidDialog(order, scope, line) {
     (scope === 'ITEM' ? '<p>Item: <b>' + esc(line.name) + ' ×' + line.qty + '</b> (sudah dikirim ke dapur/bar)</p>' : '<p>Total ' + rp(order.total) + (Number(order.paid_amount) ? ' · <b>sudah dibayar ' + rp(order.paid_amount) + '</b> — akan dibuat catatan koreksi/refund.' : '') + '</p>') +
     '<label class="f">Alasan pembatalan *</label><textarea class="input" id="vr" rows="2" placeholder="contoh: pelanggan batal, salah input"></textarea>' +
     (mgr ? '<label class="row" style="margin-top:10px"><input type="checkbox" id="vnow" checked> Setujui langsung sebagai ' + esc(S.boot.user.name) + '</label>'
-         : '<div class="card" style="margin-top:12px"><b>Persetujuan SPV</b><div class="muted" style="font-size:12px">Isi ID & PIN SPV untuk langsung memproses, atau kosongkan untuk mengajukan ke antrean persetujuan.</div><div class="grid2"><div><label class="f">ID SPV</label><input class="input" id="vid" placeholder="U002"></div><div><label class="f">PIN SPV</label><input class="input" id="vpin" type="password" inputmode="numeric"></div></div></div>'),
+         : '<div class="card" style="margin-top:12px"><b>Persetujuan SPV</b><div class="muted" style="font-size:12px">Isi ID & PIN SPV, <b>atau</b> kode OTP dari Dashboard Pusat (No. transaksi ' + esc(order.order_no) + '). Kosongkan semua untuk mengajukan ke antrean persetujuan.</div><div class="grid2"><div><label class="f">ID SPV</label><input class="input" id="vid" placeholder="U002" autocomplete="off"></div><div><label class="f">PIN SPV</label><input class="input" id="vpin" type="password" inputmode="numeric" autocomplete="off"></div></div><label class="f">Kode OTP</label><input class="input" id="votp" inputmode="numeric" maxlength="6" placeholder="6 angka" autocomplete="one-time-code"></div>'),
     '<button class="btn bad" id="vgo">Proses pembatalan</button>');
   m.q('#vgo').onclick = function () {
     var btn = this;
     var payload = { order_id: order.order_id, scope: scope, item_id: line ? line.item_id : '', reason: m.q('#vr').value };
     if (mgr) payload.approve_now = m.q('#vnow').checked;
+    else if (m.q('#votp').value.trim()) payload.otp = m.q('#votp').value.trim();
     else if (m.q('#vid').value) { payload.approver_id = m.q('#vid').value.trim().toUpperCase(); payload.approver_pin = m.q('#vpin').value; }
     busy(btn, true);
     call('void.request', payload).then(function (r) {
@@ -1087,10 +1100,10 @@ VIEWS.report = function () {
 /* ---------- back office ---------- */
 var MF = {
   Products: { title: 'Produk', key: 'product_id', f: [['product_id', 'ID', 'ro'], ['name', 'Nama'], ['category_id', 'Kategori', 'cat'], ['price', 'Harga (Rp)', 'num'], ['sku', 'SKU'], ['available', 'Tersedia', 'bool'], ['track_stock', 'Lacak stok', 'bool'], ['low_stock', 'Batas stok rendah', 'num'], ['active', 'Aktif', 'bool']] },
-  Categories: { title: 'Kategori', key: 'category_id', f: [['category_id', 'ID', 'ro'], ['name', 'Nama'], ['station', 'Stasiun tiket', 'sel:KITCHEN,BAR,NONE'], ['sort', 'Urutan', 'num'], ['active', 'Aktif', 'bool']] },
+  Categories: { title: 'Kategori', key: 'category_id', f: [['category_id', 'ID', 'ro'], ['name', 'Nama'], ['station', 'Stasiun tiket', 'sel:KITCHEN=Dapur,BAR=Bar,NONE=Tanpa tiket'], ['sort', 'Urutan', 'num'], ['active', 'Aktif', 'bool']] },
   Tables: { title: 'Meja', key: 'table_id', f: [['table_id', 'ID', 'ro'], ['name', 'Nama'], ['capacity', 'Kapasitas', 'num'], ['active', 'Aktif', 'bool']] },
-  Promos: { title: 'Promo', key: 'promo_id', f: [['promo_id', 'ID', 'ro'], ['name', 'Nama'], ['type', 'Tipe', 'sel:PERCENT,AMOUNT'], ['value', 'Nilai', 'num'], ['min_subtotal', 'Min. belanja', 'num'], ['start_date', 'Mulai', 'date'], ['end_date', 'Selesai', 'date'], ['active', 'Aktif', 'bool']] },
-  Vouchers: { title: 'Voucher', key: 'code', f: [['code', 'Kode', 'key'], ['name', 'Nama'], ['type', 'Tipe', 'sel:PERCENT,AMOUNT'], ['value', 'Nilai', 'num'], ['min_subtotal', 'Min. belanja', 'num'], ['max_discount', 'Maks. potongan (untuk %)', 'num'], ['quota', 'Kuota (0 = tak terbatas)', 'num'], ['used', 'Terpakai', 'ro'], ['start_date', 'Mulai', 'date'], ['end_date', 'Selesai', 'date'], ['active', 'Aktif', 'bool']] }
+  Promos: { title: 'Promo', key: 'promo_id', f: [['promo_id', 'ID', 'ro'], ['name', 'Nama'], ['type', 'Tipe potongan', 'sel:PERCENT=Persen (%),AMOUNT=Potongan Rupiah (Rp)'], ['value', 'Nilai', 'num'], ['min_subtotal', 'Min. belanja', 'num'], ['start_date', 'Mulai', 'date'], ['end_date', 'Selesai', 'date'], ['active', 'Aktif', 'bool']] },
+  Vouchers: { title: 'Voucher', key: 'code', f: [['code', 'Kode', 'key'], ['name', 'Nama'], ['type', 'Tipe potongan', 'sel:PERCENT=Persen (%),AMOUNT=Potongan Rupiah (Rp)'], ['value', 'Nilai', 'num'], ['min_subtotal', 'Min. belanja', 'num'], ['max_discount', 'Maks. potongan (untuk %)', 'num'], ['quota', 'Kuota (0 = tak terbatas)', 'num'], ['used', 'Terpakai', 'ro'], ['start_date', 'Mulai', 'date'], ['end_date', 'Selesai', 'date'], ['active', 'Aktif', 'bool']] }
 };
 var BO_TABS = [['Products', 'Produk'], ['Categories', 'Kategori'], ['Tables', 'Meja'], ['Promos', 'Promo'], ['Vouchers', 'Voucher'], ['stock', 'Stok'], ['customers', 'Pelanggan'], ['users', 'Pengguna', 1], ['settings', 'Pengaturan', 1], ['audit', 'Log aktivitas', 1], ['recover', 'Pemulihan', 1]];
 
@@ -1129,7 +1142,7 @@ function boMaster(entity, canEdit) {
         if (t === 'key') return '<label class="f">' + f[1] + '</label><input class="input" id="' + id + '" value="' + esc(v) + '" ' + (isNew ? '' : 'disabled') + '>';
         if (t === 'bool') return '<label class="row" style="margin-top:10px"><input type="checkbox" id="' + id + '" ' + (String(v) === 'true' || v === true ? 'checked' : '') + '> ' + f[1] + '</label>';
         if (t === 'cat') return '<label class="f">' + f[1] + '</label><select class="input" id="' + id + '">' + cats.map(function (c) { return '<option value="' + esc(c.category_id) + '" ' + (c.category_id === v ? 'selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>';
-        if (t.indexOf('sel:') === 0) return '<label class="f">' + f[1] + '</label><select class="input" id="' + id + '">' + t.slice(4).split(',').map(function (o) { return '<option ' + (o === v ? 'selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+        if (t.indexOf('sel:') === 0) return '<label class="f">' + f[1] + '</label><select class="input" id="' + id + '">' + t.slice(4).split(',').map(function (o) { var kv = o.split('='); return '<option value="' + kv[0] + '" ' + (kv[0] === v ? 'selected' : '') + '>' + (kv[1] || kv[0]) + '</option>'; }).join('') + '</select>';
         return '<label class="f">' + f[1] + '</label><input class="input" id="' + id + '" type="' + (t === 'date' ? 'date' : 'text') + '" ' + (t === 'num' ? 'inputmode="numeric"' : '') + ' value="' + esc(v) + '">';
       }).join('') + (entity === 'Products' && isNew ? '<div class="muted" style="margin-top:8px">Stok awal dicatat lewat tab Stok → Stok masuk.</div>' : ''), canEdit ? '<button class="btn primary" id="sv">Simpan</button>' : '');
       if (!canEdit) return;
@@ -1270,7 +1283,7 @@ var PR = (function () {
     var c = {};
     try { c = JSON.parse(localStorage.getItem('mf_printers') || '{}') || {}; } catch (e) { c = {}; }
     Object.keys(STATIONS).forEach(function (k) {
-      c[k] = Object.assign({ mode: k === 'KASIR' ? 'BROWSER' : 'OFF', paper: '58', copies: 1, auto: k !== 'KASIR', drawer: false, devId: '', devName: '' }, c[k] || {});
+      c[k] = Object.assign({ mode: k === 'KASIR' ? 'BROWSER' : 'OFF', paper: (S.boot && S.boot.settings && S.boot.settings.PRINT_PAPER) || '58', copies: 1, auto: k !== 'KASIR', drawer: false, devId: '', devName: '' }, c[k] || {});
     });
     return c;
   }
