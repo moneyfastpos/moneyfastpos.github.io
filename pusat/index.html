@@ -65,6 +65,27 @@ tr.tot td{background:var(--gold-l);font-weight:800}
 .pmenu{position:absolute;right:16px;top:64px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 12px 32px rgba(14,21,18,.18);min-width:240px;padding:8px;z-index:45;display:flex;flex-direction:column}
 .pmenu[hidden]{display:none}
 [hidden]{display:none!important}
+.drp{display:flex;align-items:stretch;border:1px solid #CDD5CF;border-radius:10px;background:#fff;padding:0;overflow:hidden;cursor:pointer;min-height:42px;font:inherit;width:100%;text-align:left}
+.drp:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.drp-ic{background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;width:38px;flex:none}.drp-ic svg{width:18px;height:18px}
+.drp-t{padding:0 10px;display:flex;align-items:center;font-weight:500;font-size:13.5px;letter-spacing:-.1px;color:var(--ink);white-space:nowrap}
+.drp-pop{position:absolute;z-index:60;display:flex;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(14,21,18,.18);overflow:hidden;max-width:calc(100vw - 16px)}
+.drp-cal{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.drp-nav{display:flex;position:relative;height:0}.drp-ar{position:relative;top:-2px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--ink);padding:0 8px;border-radius:8px}.drp-ar:disabled{opacity:.25;cursor:default}.drp-ar:hover:not(:disabled){background:var(--bg)}
+.drp-ms{display:flex;gap:26px;flex-wrap:wrap}.drp-h{text-align:center;font-weight:800;margin:2px 0 10px}
+.drp-g{display:grid;grid-template-columns:repeat(7,40px);row-gap:2px}
+.drp-w{font-size:13px;color:var(--muted);text-align:center;padding:6px 0}
+.drp-d{height:38px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.drp-d.out{color:#C2C9C4;cursor:default}.drp-d:disabled{color:#C2C9C4;cursor:not-allowed}
+.drp-d:hover:not(:disabled):not(.out){background:var(--green-l);border-radius:8px}
+.drp-d.in{background:#E7ECE8;border-radius:0}.drp-d.now{font-weight:800;text-decoration:underline}
+.drp-d.s,.drp-d.e{background:var(--green)!important;color:#fff}.drp-d.s{border-radius:20px 0 0 20px}.drp-d.e{border-radius:0 20px 20px 0}.drp-d.s.e{border-radius:20px}
+.drp-f{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:13px}
+.drp-p{background:var(--green);padding:16px 14px;display:flex;flex-direction:column;gap:10px;width:200px}
+.drp-p button{border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.drp-p button:hover,.drp-p button.on{background:#fff;color:var(--green-d)}
+@media (max-width:760px){.drp-pop{flex-direction:column-reverse}.drp-p{width:auto;flex-direction:row;flex-wrap:wrap}.drp-p button{flex:1 1 40%;padding:8px}.drp-g{grid-template-columns:repeat(7,36px)}.drp-ms>.drp-m+.drp-m{display:none}}
+
 .pmenu button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-align:left;color:var(--ink)}
 .pmenu button:hover{background:#F4F6F3}
 .pmenu .out{color:var(--red)}
@@ -426,7 +447,7 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
     if (!linked().length) return noBranch(my);
     var r = S.rk, t = today();
     if (!r.from) { r.from = monthStart(t); r.to = t; }
-    setContent('<h1>Rangkuman Penjualan</h1><section class="card"><div class="grid"><label class="f">Dari tanggal<input class="input" type="date" id="rf" value="' + r.from + '" max="' + t + '"></label><label class="f">Sampai tanggal<input class="input" type="date" id="rt" value="' + r.to + '" max="' + t + '"></label>' +
+    setContent('<h1>Rangkuman Penjualan</h1><section class="card"><div class="grid">' + drp('rf', 'rt', r.from, r.to, 'Tanggal') + '' +
       '<label class="f">Perusahaan<select class="input"><option>MoneyFast</option></select></label><label class="f">Brand<select class="input" id="rb">' + brandOptions(r.brand) + '</select></label><label class="f">Cabang<select class="input" id="rc">' + branchOptions(r.brand, r.branch, 'Semua cabang') + '</select></label></div>' +
       '<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn gold" id="rx" disabled>Kirim ke Spreadsheet</button><button class="btn primary" id="rs">Tampilkan</button></div></section><div id="rres"></div>', my);
     $('#rb').onchange = function () { $('#rc').innerHTML = branchOptions($('#rb').value, '', 'Semua cabang'); };
@@ -526,9 +547,68 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
   function cell(c, r) { var v = r[c[0]]; var f = c[2] && FMT[c[2]]; var out = f ? f(v) : v; return HTMLFMT[c[2]] ? out : esc(out == null ? '' : out); }
   function plain(c, r) { var v = r[c[0]]; if (c[2] === 'rp' || c[2] === 'n') return Number(v || 0); if (c[2] === 'st') return v === 'VOID' ? 'Batal' : v === 'PAID' ? 'Lunas' : v; if (HTMLFMT[c[2]]) return v; var f = c[2] && FMT[c[2]]; return f ? f(v) : (v == null ? '' : v); }
   function isNum(c) { return c[2] === 'rp' || c[2] === 'n'; }
+
+  /* ---- pemilih rentang tanggal ---- */
+  var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var BLN_L = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function idDate(x) { return x ? x.slice(8, 10) + '-' + x.slice(5, 7) + '-' + x.slice(0, 4) : ''; }
+  function drp(fid, tid, from, to, label) {
+    return '<label class="f">' + esc(label) + '<button type="button" class="drp" data-drp="' + fid + ',' + tid + '"><span class="drp-ic">' + SVG('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>') + '</span><span class="drp-t">' + idDate(from) + ' - ' + idDate(to) + '</span></button>' +
+      '<input type="hidden" id="' + fid + '" value="' + esc(from) + '"><input type="hidden" id="' + tid + '" value="' + esc(to) + '"></label>';
+  }
+  function presetRange(k) {
+    var t = today(), wd = (new Date(t + 'T00:00:00Z').getUTCDay() + 6) % 7, ms = monthStart(t);
+    return { today: [t, t], yest: [addDays(t, -1), addDays(t, -1)], d7: [addDays(t, -6), t], week: [addDays(t, -wd), t], d30: [addDays(t, -29), t], month: [ms, t], lmonth: [addMonths(ms, -1), addDays(ms, -1)] }[k];
+  }
+  var DRP_P = [['today', 'Hari ini'], ['yest', 'Kemarin'], ['d7', '7 Hari terakhir'], ['week', 'Minggu ini'], ['d30', '30 Hari terakhir'], ['month', 'Bulan ini'], ['lmonth', 'Bulan lalu']];
+  function openDrp(btn) {
+    closeDrp();
+    var ids = btn.dataset.drp.split(','), fI = $('#' + ids[0]), tI = $('#' + ids[1]), max = today();
+    var a = fI.value, b = tI.value, hover = '', view = monthStart(a || max);
+    var pop = document.createElement('div'); pop.className = 'drp-pop'; pop.id = 'drpPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Pilih rentang tanggal');
+    document.body.appendChild(pop);
+    var month = function (m0) {
+      var y = Number(m0.slice(0, 4)), mo = Number(m0.slice(5, 7)) - 1, first = new Date(Date.UTC(y, mo, 1)).getUTCDay(), start = addDays(m0, -first);
+      var end = b || (a && hover && hover >= a ? hover : a), h = '<div class="drp-m"><div class="drp-h">' + BLN_L[mo] + ' ' + y + '</div><div class="drp-g">' + ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(function (d) { return '<span class="drp-w">' + d + '</span>'; }).join('');
+      for (var i = 0; i < 42; i++) {
+        var d = addDays(start, i), out = d.slice(0, 7) !== m0.slice(0, 7), dis = d > max, cls = 'drp-d';
+        if (out) cls += ' out'; else {
+          if (a && end && d >= a && d <= end) cls += ' in';
+          if (d === a) cls += ' s'; if (d === end) cls += ' e';
+          if (d === max) cls += ' now';
+        }
+        h += out ? '<span class="' + cls + '">' + Number(d.slice(8)) + '</span>' : '<button type="button" class="' + cls + '" data-d="' + d + '"' + (dis ? ' disabled' : '') + '>' + Number(d.slice(8)) + '</button>';
+      }
+      return h + '</div></div>';
+    };
+    var draw = function () {
+      var cur = a && b ? [a, b] : null, act = cur && DRP_P.filter(function (p) { var r = presetRange(p[0]); return r[0] === cur[0] && r[1] === cur[1]; })[0];
+      pop.innerHTML = '<div class="drp-cal"><div class="drp-nav"><button type="button" class="drp-ar" data-nv="-1" aria-label="Bulan sebelumnya">‹</button><span class="sp"></span><button type="button" class="drp-ar" data-nv="1" aria-label="Bulan berikutnya">›</button></div>' +
+        '<div class="drp-ms">' + month(view) + month(addMonths(view, 1)) + '</div>' +
+        '<div class="drp-f"><span class="muted">' + (a ? idDate(a) + ' – ' + (b ? idDate(b) : 'pilih tanggal akhir') : 'Pilih tanggal awal') + '</span><span class="sp"></span><button type="button" class="btn drp-x">Batal</button><button type="button" class="btn primary drp-ok"' + (a && b ? '' : ' disabled') + '>Pilih</button></div></div>' +
+        '<div class="drp-p">' + DRP_P.map(function (p) { return '<button type="button" data-p="' + p[0] + '" class="' + (act && act[0] === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>';
+      var r = btn.getBoundingClientRect(), w = pop.offsetWidth, left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+      pop.style.left = left + 'px'; pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    };
+    var apply = function () { fI.value = a; tI.value = b; btn.querySelector('.drp-t').textContent = idDate(a) + ' - ' + idDate(b); closeDrp(); fI.dispatchEvent(new Event('change', { bubbles: true })); };
+    pop.onclick = function (e) {
+      e.stopPropagation();
+      var t = e.target.closest('button'); if (!t || t.disabled) return;
+      if (t.dataset.nv) { view = addMonths(view, Number(t.dataset.nv)); return draw(); }
+      if (t.dataset.d) { var d = t.dataset.d; if (!a || b) { a = d; b = ''; } else if (d < a) { a = d; } else { b = d; } return draw(); }
+      if (t.dataset.p) { var pr = presetRange(t.dataset.p); a = pr[0]; b = pr[1]; return apply(); }
+      if (t.classList.contains('drp-x')) return closeDrp();
+      if (t.classList.contains('drp-ok')) { if (diffDays(a, b) > 366) return toast('Rentang maksimal 1 tahun.', true); return apply(); }
+    };
+    pop.onmouseover = function (e) { var t = e.target.closest('[data-d]'); if (t && a && !b && hover !== t.dataset.d) { hover = t.dataset.d; draw(); } };
+    draw();
+  }
+  function closeDrp() { var p = $('#drpPop'); if (p) p.remove(); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-drp]'); if (b) { e.stopPropagation(); return $('#drpPop') ? closeDrp() : openDrp(b); } if ($('#drpPop') && !e.target.closest('#drpPop')) closeDrp(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrp(); });
   function rangeFilters(st, extra) {
     var t = today(); if (!st.from) { st.from = monthStart(t); st.to = t; }
-    return '<div class="grid"><label class="f">Dari tanggal<input class="input" type="date" id="qf" value="' + st.from + '" max="' + t + '"></label><label class="f">Sampai tanggal<input class="input" type="date" id="qt" value="' + st.to + '" max="' + t + '"></label>' +
+    return '<div class="grid">' + drp('qf', 'qt', st.from, st.to, 'Tanggal') + '' +
       '<label class="f">Perusahaan<select class="input"><option>MoneyFast</option></select></label><label class="f">Brand<select class="input" id="qb">' + brandOptions(st.brand) + '</select></label>' +
       '<label class="f">Cabang<select class="input" id="qc">' + branchOptions(st.brand, st.branch, 'Semua cabang') + '</select></label>' + (extra || '') + '</div>';
   }
@@ -1107,7 +1187,7 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
       if (!b0.ok) throw new Error(b0.error || 'Data cabang tidak bisa diambil.');
       var rows = b0.data.rows.slice().sort(function (a, b) { return String(b.date).localeCompare(a.date); });
       var tot = rows.reduce(function (a, x) { return a + x.amount; }, 0);
-      setContent(branchBar('Input Pembukuan', '<button class="btn primary" id="fadd">+ Input pembukuan</button>') + '<section class="card"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px"><label class="f">Dari<input class="input" type="date" id="ff" value="' + st.from + '"></label><label class="f">Sampai<input class="input" type="date" id="ft" value="' + st.to + '"></label><button class="btn" id="fgo">Tampilkan</button><span class="sp"></span><span class="muted" style="font-size:14px">' + rows.length + ' catatan · total <b style="color:var(--ink)">' + rp(tot) + '</b></span></div>' +
+      setContent(branchBar('Input Pembukuan', '<button class="btn primary" id="fadd">+ Input pembukuan</button>') + '<section class="card"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">' + drp('ff', 'ft', st.from, st.to, 'Tanggal') + '<button class="btn" id="fgo">Tampilkan</button><span class="sp"></span><span class="muted" style="font-size:14px">' + rows.length + ' catatan · total <b style="color:var(--ink)">' + rp(tot) + '</b></span></div>' +
         '<div class="tw" style="max-height:620px;overflow:auto"><table style="min-width:760px"><thead><tr><th>No.</th><th>Tanggal</th><th>Kategori</th><th>Tipe</th><th class="num">Nominal</th><th>Dibayar dari</th><th>Catatan</th><th>Dicatat oleh</th><th></th></tr></thead><tbody>' +
         (rows.length ? rows.map(function (x, i) { return '<tr><td>' + (i + 1) + '.</td><td>' + esc(x.date) + '</td><td><b>' + esc(x.category) + '</b></td><td>Pengeluaran</td><td class="num">' + rp(x.amount) + '</td><td>' + esc(x.method) + '</td><td>' + esc(x.note) + '</td><td>' + esc(x.by) + (x.from_shift ? ' <span class="muted">(kasir)</span>' : '') + '</td><td style="white-space:nowrap">' + (x.from_shift ? '' : '<button class="btn sm" data-fe="' + i + '">Ubah</button> ') + '<button class="btn sm" data-fd="' + i + '">Hapus</button></td></tr>'; }).join('') : '<tr><td colspan="9" class="muted">Belum ada catatan pada periode ini.</td></tr>') +
         '</tbody></table></div></section><div class="warn">Pengeluaran yang dicatat kasir dari laci (saat shift) juga tampil di sini. Pengeluaran dari Pusat tidak memengaruhi uang laci kasir.</div>', my);
