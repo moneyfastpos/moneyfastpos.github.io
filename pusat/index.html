@@ -64,6 +64,7 @@ tr.tot td{background:var(--gold-l);font-weight:800}
 .sep{height:1px;background:var(--line);margin:10px 8px}
 .pmenu{position:absolute;right:16px;top:64px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 12px 32px rgba(14,21,18,.18);min-width:240px;padding:8px;z-index:45;display:flex;flex-direction:column}
 .pmenu[hidden]{display:none}
+[hidden]{display:none!important}
 .pmenu button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-align:left;color:var(--ink)}
 .pmenu button:hover{background:#F4F6F3}
 .pmenu .out{color:var(--red)}
@@ -82,7 +83,7 @@ tr.tot td{background:var(--gold-l);font-weight:800}
 .top .crumb{color:#C9D3CD;font-size:15px;display:flex;align-items:center;gap:10px}
 .burger{display:none;background:none;border:1px solid #3a4540;color:#fff;border-radius:8px;width:40px;height:40px;cursor:pointer}
 .prof{display:flex;align-items:center;gap:12px;background:none;border:0;color:#fff;cursor:pointer;text-align:left}
-.av{width:40px;height:40px;border-radius:50%;background:var(--gold-b);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.av{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;background:var(--gold-b);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
 .prof small{display:block;color:#C9D3CD;font-size:13px}
 .content{padding:24px;display:flex;flex-direction:column;gap:20px;max-width:1240px;width:100%}
 h1{margin:0;font-size:24px;font-weight:800}h2{margin:0;font-size:17px;font-weight:800}
@@ -288,7 +289,7 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
           '<div class="sub"' + (open ? '' : ' hidden') + '>' + g[1].map(function (it) { return '<button class="nv' + (S.view === it[0] ? ' on' : '') + '" data-v="' + it[0] + '">' + esc(it[1]) + '</button>'; }).join('') + '</div>';
       }).join('') + '<div class="sep"></div><button class="grp" id="prof2" title="Profil">' + SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>').replace('<svg', '<svg class="ic"') + '<span class="lbl">Profil Owner</span></button></nav>' +
       '<div class="main"><header class="top"><div class="crumb"><button class="burger" id="burger" aria-label="Buka menu">☰</button><span>' + esc(CRUMB[S.view] || '') + '</span></div>' +
-      '<button class="prof" id="prof" aria-haspopup="true" aria-expanded="false"><span class="av">MF</span><span><b>MONEYFAST</b><small>' + esc(S.user && S.user.name || 'Owner') + ' · Pusat</small></span>' + SVG('<path d="M6 9l6 6 6-6"/>').replace('<svg', '<svg style="width:18px;height:18px"') + '</button><div class="pmenu" id="pmenu" hidden>' +
+      '<button class="prof" id="prof" aria-haspopup="true" aria-expanded="false"><span class="av">' + avatar() + '</span><span><b>MONEYFAST</b><small>' + esc(S.user && S.user.name || 'Owner') + ' · Pusat</small></span>' + SVG('<path d="M6 9l6 6 6-6"/>').replace('<svg', '<svg style="width:18px;height:18px"') + '</button><div class="pmenu" id="pmenu" hidden>' +
       '<button data-pm="profil">' + SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>') + 'Profil</button>' +
       '<button data-pm="cabang">' + SVG('<path d="M4 7l1.5-3h13L20 7v2H4z"/><path d="M5 11v9h14v-9"/>') + 'Daftar Cabang</button>' +
       '<button data-pm="sandi">' + SVG('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>') + 'Ubah Kata Sandi</button>' +
@@ -309,6 +310,23 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
       b.setAttribute('aria-expanded', String(open)); b.nextElementSibling.hidden = !open; }; });
     $$('.grp[data-v]').forEach(function (b) { b.onclick = function () { go(b.dataset.v); }; });
   }
+  function photoData(f) {
+    return new Promise(function (ok, no) {
+      if (!f || !/^image\//.test(f.type)) return no(new Error('Pilih file gambar.'));
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () {
+        var n = 240, c = document.createElement('canvas'); c.width = c.height = n;
+        var side = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.drawImage(img, sx, sy, side, side, 0, 0, n, n); URL.revokeObjectURL(url);
+        var q = 0.85, d = c.toDataURL('image/jpeg', q); while (d.length > 40000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+        ok(d);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('Gambar tidak bisa dibaca.')); };
+      img.src = url;
+    });
+  }
+  function thumb(ph, size) { return ph && /^data:image\//.test(ph) ? '<img src="' + esc(ph) + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:10px;object-fit:cover;flex:none">' : '<span aria-hidden="true" style="width:' + size + 'px;height:' + size + 'px;border-radius:10px;background:var(--gold-l);display:inline-flex;align-items:center;justify-content:center;font-size:' + Math.round(size / 2.4) + 'px;flex:none">🏪</span>'; }
+  function avatar() { var ph = S.user && S.user.photo; return ph && /^data:image\//.test(ph) ? '<img src="' + esc(ph) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : 'MF'; }
   function confirmBox(m) { return window.confirm(m); }
   var seq = 0;
   function go(v) { S.view = v; seq++; shell(); (VIEWS[v] || VIEWS.dashboard)(seq); }
@@ -453,7 +471,7 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
     var list = S.branches;
     setContent('<div class="row"><h1>Cabang</h1><span class="sp"></span><button class="btn primary" id="add">+ Cabang</button></div><section class="card"><div class="tw"><table style="min-width:760px"><thead><tr><th>Kode</th><th>Nama cabang</th><th>Brand</th><th>No. HP</th><th>Koneksi POS</th><th>Status</th><th><span style="position:absolute;left:-9999px">Aksi</span></th></tr></thead><tbody>' +
       (list.length ? list.map(function (b) {
-        return '<tr><td><b>' + esc(b.code) + '</b></td><td>' + esc(b.name) + '</td><td>' + esc(b.brand) + '</td><td>' + esc(b.phone) + '</td><td>' + (b.api_url && b.has_key ? '<span class="badge" style="background:var(--green-l);color:var(--green-d)">Terhubung</span>' : '<span class="badge" style="background:var(--gold-l);color:#6B5310">Belum</span>') + '</td><td>' + (b.active ? 'Aktif' : 'Nonaktif') + '</td><td><button class="btn sm" data-ed="' + b.branch_id + '">Ubah</button></td></tr>';
+        return '<tr><td><b>' + esc(b.code) + '</b></td><td><div class="row" style="flex-wrap:nowrap;gap:10px">' + thumb(b.photo, 36) + '<span>' + esc(b.name) + '</span></div></td><td>' + esc(b.brand) + '</td><td>' + esc(b.phone) + '</td><td>' + (b.api_url && b.has_key ? '<span class="badge" style="background:var(--green-l);color:var(--green-d)">Terhubung</span>' : '<span class="badge" style="background:var(--gold-l);color:#6B5310">Belum</span>') + '</td><td>' + (b.active ? 'Aktif' : 'Nonaktif') + '</td><td><button class="btn sm" data-ed="' + b.branch_id + '">Ubah</button></td></tr>';
       }).join('') : '<tr><td colspan="7" class="muted">Belum ada cabang. Klik "+ Cabang".</td></tr>') + '</tbody></table></div></section>', my);
     $('#add').onclick = function () { branchForm(null); };
     $$('[data-ed]').forEach(function (b) { b.onclick = function () { branchForm(S.branches.filter(function (x) { return x.branch_id === b.dataset.ed; })[0]); }; });
@@ -462,6 +480,7 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
     b = b || { brand: 'Warkop Agam Medan', active: true };
     var m = $('#modal');
     m.innerHTML = '<div class="mb"><form class="md" id="bf" autocomplete="off"><h2>' + (b.branch_id ? 'Ubah cabang' : 'Tambah cabang') + '</h2>' +
+      '<div class="row" style="gap:14px;flex-wrap:nowrap"><span id="b_ph">' + thumb(b.photo, 72) + '</span><div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:13px">Foto / logo cabang</b><div class="row"><input type="file" id="b_pf" accept="image/*" hidden><button type="button" class="btn sm" id="b_pb">' + (b.photo ? 'Ganti foto' : 'Unggah foto') + '</button><button type="button" class="btn sm" id="b_pd"' + (b.photo ? '' : ' hidden') + '>Hapus</button></div><span class="muted" style="font-size:12px">JPG/PNG, otomatis dipotong persegi</span></div></div>' +
       '<div class="grid"><label class="f">Perusahaan<input class="input" value="MoneyFast" disabled></label><label class="f">Brand *<input class="input" id="b_brand" required value="' + esc(b.brand) + '"></label></div>' +
       '<div class="grid"><label class="f">Nama cabang *<input class="input" id="b_name" required placeholder="Warkop Agam Medan Cab. ..." value="' + esc(b.name || '') + '"></label><label class="f">Kode *<input class="input" id="b_code" required placeholder="WAM01" value="' + esc(b.code || '') + '" style="text-transform:uppercase"></label></div>' +
       '<label class="f">No. HP<input class="input" id="b_phone" inputmode="tel" value="' + esc(b.phone || '') + '"></label><label class="f">Alamat<input class="input" id="b_addr" value="' + esc(b.address || '') + '"></label>' +
@@ -471,7 +490,12 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
       '<p class="muted" style="margin:0;font-size:12px">Kunci didapat dengan menjalankan <b>pusatKey()</b> di editor Apps Script server cabang.</p><div class="row"><button type="button" class="btn sm" id="b_test">Tes koneksi</button><span id="b_tres" style="font-size:13px"></span></div></div>' +
       '<label class="row" style="font-size:14px"><input type="checkbox" id="b_act" ' + (b.active ? 'checked' : '') + '> Cabang aktif</label>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="b_x">Batal</button><button class="btn primary" id="b_ok" type="submit">Simpan</button></div></form></div>';
-    var data = function () { return { branch_id: b.branch_id, brand: $('#b_brand').value, name: $('#b_name').value, code: $('#b_code').value, phone: $('#b_phone').value, address: $('#b_addr').value, api_url: $('#b_url').value.trim(), api_key: $('#b_key').value.trim(), active: $('#b_act').checked }; };
+    var data = function () { return { branch_id: b.branch_id, brand: $('#b_brand').value, name: $('#b_name').value, code: $('#b_code').value, phone: $('#b_phone').value, address: $('#b_addr').value, api_url: $('#b_url').value.trim(), api_key: $('#b_key').value.trim(), active: $('#b_act').checked, photo: photo }; };
+    var photo = b.photo || '';
+    var setPh = function (d) { photo = d; $('#b_ph').innerHTML = thumb(d, 72); $('#b_pd').hidden = !d; $('#b_pb').textContent = d ? 'Ganti foto' : 'Unggah foto'; };
+    $('#b_pb').onclick = function () { $('#b_pf').click(); };
+    $('#b_pf').onchange = function () { photoData(this.files && this.files[0]).then(setPh).catch(function (e) { toast(e.message, true); }); this.value = ''; };
+    $('#b_pd').onclick = function () { setPh(''); };
     $('#b_x').onclick = function () { m.innerHTML = ''; };
     $('#b_test').onclick = function () {
       var x = this; busy(x, true); $('#b_tres').textContent = '';
@@ -840,11 +864,19 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
   VIEWS.profil = function (my) {
     var u = S.user || {};
     setContent('<h1>Profil Pengguna</h1><div class="row" style="align-items:flex-start;gap:20px"><section class="card" style="flex:2 1 420px;display:flex;gap:24px;flex-wrap:wrap">' +
-      '<div style="display:flex;flex-direction:column;gap:12px;align-items:center"><div style="width:180px;height:180px;border:2px dashed #CDD5CF;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#F8FAF8"><img src="' + ICON + '" alt="" style="width:120px;height:120px"></div><button class="btn" id="psw" style="width:180px">Ubah Kata Sandi</button></div>' +
+      '<div style="display:flex;flex-direction:column;gap:12px;align-items:center"><div style="width:180px;height:180px;border:2px dashed #CDD5CF;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#F8FAF8;overflow:hidden">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="Foto profil" style="width:100%;height:100%;object-fit:cover">' : '<img src="' + ICON + '" alt="" style="width:120px;height:120px">') + '</div>' +
+      '<input type="file" id="phf" accept="image/*" hidden><button class="btn primary" id="phb" style="width:180px">' + (u.photo ? 'Ganti Foto' : 'Unggah Foto') + '</button>' + (u.photo ? '<button class="btn" id="phd" style="width:180px">Hapus Foto</button>' : '') + '<span class="muted" style="font-size:12px;width:180px;text-align:center">JPG/PNG, otomatis dipotong persegi</span><button class="btn" id="psw" style="width:180px">Ubah Kata Sandi</button></div>' +
       '<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:14px"><h2>Informasi Pengguna</h2><label class="f">Nama pengguna *<div class="row" style="flex-wrap:nowrap"><input class="input" id="pnm" value="' + esc(u.name || '') + '"><button class="btn sm" id="pnmok">Ubah</button></div></label>' +
       '<label class="f">Email<input class="input" value="' + esc(u.email || '') + '" disabled></label><label class="f">Perusahaan<input class="input" value="MoneyFast" disabled></label><label class="f">Peran<input class="input" value="Owner · Pusat" disabled></label></div></section>' +
       '<aside class="card" style="flex:1 1 260px;background:var(--gold-l)"><h2 style="margin-bottom:8px">Info</h2><p style="margin:0;font-size:14px;line-height:1.6">Dashboard Pusat hanya bisa diakses akun <b>Owner MoneyFast</b>. Jaga kerahasiaan kata sandi, dan ganti secara berkala.</p><p style="margin:10px 0 0;font-size:13px;color:var(--muted)">Cabang terhubung: <b style="color:var(--ink)">' + linked().length + '</b></p></aside></div>', my);
     $('#psw').onclick = passwordForm;
+    var savePhoto = function (ph, b) { busy(b, true); return api('owner.photo', { photo: ph }).then(function (r) { S.user = r; toast(ph ? 'Foto profil disimpan' : 'Foto profil dihapus'); go('profil'); }).catch(function (e) { busy(b, false); fail(e); }); };
+    $('#phb').onclick = function () { $('#phf').click(); };
+    $('#phf').onchange = function () {
+      var f = this.files && this.files[0], b = $('#phb'); if (!f) return;
+      photoData(f).then(function (d) { savePhoto(d, b); }).catch(function (e) { toast(e.message, true); });
+    };
+    if ($('#phd')) $('#phd').onclick = function () { if (confirmBox('Hapus foto profil?')) savePhoto('', this); };
     $('#pnmok').onclick = function () {
       var b = this, nm = $('#pnm').value.trim(); if (!nm) return toast('Nama wajib diisi.', true);
       busy(b, true); api('owner.update', { name: nm }).then(function (r) { busy(b, false); S.user = r; toast('Nama disimpan'); go('profil'); }).catch(function (e) { busy(b, false); fail(e); });
