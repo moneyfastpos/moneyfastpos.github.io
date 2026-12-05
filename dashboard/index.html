@@ -572,7 +572,7 @@ function renderProducts() {
   var el = $('#products'); if (!el) return;
   el.innerHTML = list.length ? list.map(function (pr) {
     var off = !pr.available;
-    return '<button class="prod ' + (off ? 'off' : '') + '" data-p="' + esc(pr.product_id) + '"><div class="n">' + esc(pr.name) + '</div><div class="meta"><span class="p money">' + rp(pr.price) + '</span>' +
+    return '<button class="prod ' + (off ? 'off' : '') + '" data-p="' + esc(pr.product_id) + '"><div class="n">' + esc(pr.name) + '</div><div class="meta"><span class="p money">' + (pr.normal_price && pr.normal_price !== pr.price ? '<s style="color:#999;font-weight:400;font-size:12px;margin-right:4px">' + rp(pr.normal_price) + '</s>' : '') + rp(pr.price) + '</span>' +
       (off ? '<span class="badge bad">Habis</span>' : pr.track_stock ? '<span class="badge ' + (pr.low ? 'warn' : '') + '">Stok ' + pr.stock + '</span>' : '<span class="badge ok">Tersedia</span>') + '</div></button>';
   }).join('') : '<div class="empty">Menu tidak ditemukan</div>';
   el.querySelectorAll('.prod').forEach(function (b) { b.onclick = function () { addProduct(b.dataset.p); }; });
@@ -654,7 +654,7 @@ function renderCart() {
           markDirty();
         } else if (a === 'note') {
           var m = modal('Catatan item', '<b>' + esc(l.name) + '</b><textarea class="input" id="nt" rows="3" placeholder="contoh: tidak pedas, tanpa es">' + esc(l.note) + '</textarea>' +
-            '<div class="quick">' + ['Tidak pedas', 'Pedas', 'Tanpa es', 'Less sugar', 'Dibungkus terpisah'].map(function (x) { return '<button class="btn sm" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div>',
+            '<div class="quick">' + ((S.boot.note_presets && S.boot.note_presets.length) ? S.boot.note_presets : ['Tidak pedas', 'Pedas', 'Tanpa es', 'Less sugar', 'Dibungkus terpisah']).map(function (x) { return '<button class="btn sm" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div>',
             '<button class="btn primary" id="ok">Simpan</button>');
           m.el.querySelectorAll('[data-q]').forEach(function (q) { q.onclick = function () { var ta = m.q('#nt'); ta.value = (ta.value ? ta.value + ', ' : '') + q.dataset.q; }; });
           m.q('#ok').onclick = function () {
@@ -866,10 +866,11 @@ function voidDialog(order, scope, line) {
   var mgr = isMgr();
   var m = modal(scope === 'ITEM' ? 'Batalkan item' : 'Batalkan pesanan ' + order.order_no,
     (scope === 'ITEM' ? '<p>Item: <b>' + esc(line.name) + ' ×' + line.qty + '</b> (sudah dikirim ke dapur/bar)</p>' : '<p>Total ' + rp(order.total) + (Number(order.paid_amount) ? ' · <b>sudah dibayar ' + rp(order.paid_amount) + '</b> — akan dibuat catatan koreksi/refund.' : '') + '</p>') +
-    '<label class="f">Alasan pembatalan *</label><textarea class="input" id="vr" rows="2" placeholder="contoh: pelanggan batal, salah input"></textarea>' +
+    '<label class="f">Alasan pembatalan *</label>' + ((S.boot.cancel_reasons || []).length ? '<div class="quick" style="margin-bottom:6px">' + S.boot.cancel_reasons.map(function (x) { return '<button class="btn sm" data-r="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '') + '<textarea class="input" id="vr" rows="2" placeholder="contoh: pelanggan batal, salah input"></textarea>' +
     (mgr ? '<label class="row" style="margin-top:10px"><input type="checkbox" id="vnow" checked> Setujui langsung sebagai ' + esc(S.boot.user.name) + '</label>'
          : '<div class="card" style="margin-top:12px"><b>Persetujuan SPV</b><div class="muted" style="font-size:12px">Isi ID & PIN SPV, <b>atau</b> kode OTP dari Dashboard Pusat (No. transaksi ' + esc(order.order_no) + '). Kosongkan semua untuk mengajukan ke antrean persetujuan.</div><div class="grid2"><div><label class="f">ID SPV</label><input class="input" id="vid" placeholder="U002" autocomplete="off"></div><div><label class="f">PIN SPV</label><input class="input" id="vpin" type="password" inputmode="numeric" autocomplete="off"></div></div><label class="f">Kode OTP</label><input class="input" id="votp" inputmode="numeric" maxlength="6" placeholder="6 angka" autocomplete="one-time-code"></div>'),
     '<button class="btn bad" id="vgo">Proses pembatalan</button>');
+  m.el.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { m.q('#vr').value = b.dataset.r; }; });
   m.q('#vgo').onclick = function () {
     var btn = this;
     var payload = { order_id: order.order_id, scope: scope, item_id: line ? line.item_id : '', reason: m.q('#vr').value };
