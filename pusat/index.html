@@ -26,7 +26,7 @@ a{color:var(--green)}
 .btn[disabled]{opacity:.55;cursor:wait}
 .btn.sm{padding:7px 12px;min-height:36px;font-size:13px}
 .input{width:100%;padding:11px 12px;border:1px solid #CDD5CF;border-radius:10px;background:#fff;font-size:14px;min-height:44px}
-label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 .card{background:#fff;border-radius:14px;padding:20px 22px;box-shadow:0 1px 2px rgba(14,21,18,.06)}
 .muted{color:var(--muted)}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
@@ -65,6 +65,17 @@ tr.tot td{background:var(--gold-l);font-weight:800}
 .pmenu{position:absolute;right:16px;top:64px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 12px 32px rgba(14,21,18,.18);min-width:240px;padding:8px;z-index:45;display:flex;flex-direction:column}
 .pmenu[hidden]{display:none}
 [hidden]{display:none!important}
+.btn.orange{background:#E8730C;border-color:#E8730C;color:#fff}.btn.orange:hover{background:#CF6609}
+details.bdg{display:inline-block;position:relative}details.bdg summary{list-style:none;cursor:pointer;background:#E8730C;color:#fff;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap}
+details.bdg summary::-webkit-details-marker{display:none}details.bdg summary::after{content:' ▾'}
+details.bdg>div{position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;min-width:200px;max-height:240px;overflow:auto;display:flex;flex-direction:column;text-align:left}
+details.bdg>div span{padding:6px 8px;font-size:13px;border-bottom:1px solid var(--line)}details.bdg>div span:last-child{border:0}
+.sw{position:relative;display:inline-block;width:38px;height:22px}.sw input{opacity:0;width:0;height:0;position:absolute}.sw span{position:absolute;inset:0;background:#CDD5CF;border-radius:999px;transition:.15s;cursor:pointer}
+.sw span::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}.sw input:checked+span{background:var(--green)}.sw input:checked+span::before{transform:translateX(16px)}.sw input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}.sw input:disabled+span{opacity:.5}
+.icon-ed{background:#1F86E0;border-color:#1F86E0;color:#fff;padding:6px 8px}.icon-ed svg{width:16px;height:16px}
+.pg{display:flex;gap:4px}.pg button{min-width:30px;height:30px;border:1px solid transparent;background:none;border-radius:6px;cursor:pointer;font:inherit}.pg button.on{border-color:var(--green);color:var(--green);font-weight:700}.pg button:disabled{opacity:.3;cursor:default}
+.chk-list{border:1px solid #CDD5CF;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+
 .drp{display:flex;align-items:stretch;border:1px solid #CDD5CF;border-radius:10px;background:#fff;padding:0;overflow:hidden;cursor:pointer;min-height:42px;font:inherit;width:100%;text-align:left}
 .drp:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .drp-ic{background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;width:38px;flex:none}.drp-ic svg{width:18px;height:18px}
@@ -623,9 +634,9 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
   /* ---- mesin laporan rinci ---- */
   var REP = {
     detail: { title: 'Detail Penjualan', type: 'detail', cols: [['date', 'Tanggal'], ['time', 'Jam'], ['order_no', 'No. transaksi'], ['_branch', 'Cabang'], ['order_type', 'Mode', 'ot'], ['table', 'Meja'], ['customer', 'Pelanggan'], ['cashier', 'Kasir'], ['items', 'Item', 'n'], ['subtotal', 'Subtotal', 'rp'], ['discount', 'Diskon', 'rp'], ['total', 'Total', 'rp'], ['methods', 'Metode bayar'], ['status', 'Status', 'st']],
-      filters: [['order_type', 'Mode penjualan', 'sel', OTL], ['status', 'Jenis penjualan', 'sel', { PAID: 'Lunas', VOID: 'Batal' }], ['methods', 'Metode pembayaran', 'text'], ['order_no', 'No. transaksi', 'text'], ['cashier', 'Nama kasir', 'text']], totals: ['items', 'subtotal', 'discount', 'total'] },
+      filters: [['order_type', 'Mode penjualan', 'sel', OTL], ['status', 'Jenis penjualan', 'sel', { PAID: 'Lunas', VOID: 'Batal' }], ['methods', 'Metode pembayaran', 'msel'], ['order_no', 'No. transaksi', 'text'], ['cashier', 'Nama kasir', 'text']], totals: ['items', 'subtotal', 'discount', 'total'] },
     payments: { title: 'Pembayaran', type: 'payments', cols: [['date', 'Tanggal'], ['time', 'Jam'], ['order_no', 'No. transaksi'], ['_branch', 'Cabang'], ['method_label', 'Metode'], ['type', 'Tipe', 'ptype'], ['amount', 'Jumlah', 'rp'], ['tendered', 'Diterima', 'rp'], ['change', 'Kembalian', 'rp'], ['reference', 'Referensi'], ['cashier', 'Kasir']],
-      filters: [['type', 'Tipe pembayaran', 'sel', { PAYMENT: 'Pembayaran', REVERSAL: 'Koreksi/refund' }], ['method_label', 'Metode pembayaran', 'text']], totals: ['amount'], summaryBy: 'method_label' },
+      filters: [['type', 'Tipe pembayaran', 'sel', { PAYMENT: 'Pembayaran', REVERSAL: 'Koreksi/refund' }], ['method_label', 'Metode pembayaran', 'msel']], totals: ['amount'], summaryBy: 'method_label' },
     voids: { title: 'Batal & Void', type: 'voids', cols: [['date', 'Tanggal'], ['time', 'Jam'], ['order_no', 'No. transaksi'], ['_branch', 'Cabang'], ['order_type', 'Mode', 'ot'], ['scope', 'Lingkup', 'scope'], ['item', 'Item'], ['amount', 'Nilai', 'rp'], ['reason', 'Alasan'], ['requested_by', 'Diajukan'], ['approved_by', 'Disetujui oleh'], ['status', 'Status', 'vs']],
       filters: [['order_no', 'No. transaksi', 'text'], ['requested_by', 'Nama kasir', 'text'], ['order_type', 'Tipe penjualan', 'sel', OTL], ['status', 'Status', 'sel', { APPROVED: 'Disetujui', PENDING: 'Menunggu', REJECTED: 'Ditolak' }]], totals: ['amount'] },
     menurep: { title: 'Penjualan Menu', type: 'menu', cols: [['_rank', 'No.'], ['name', 'Menu'], ['category', 'Kategori'], ['_branch', 'Cabang'], ['qty', 'Terjual', 'n'], ['orders', 'Transaksi', 'n'], ['amount', 'Penjualan', 'rp']],
@@ -641,8 +652,10 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
     return function (my) {
       if (!linked().length) return noBranch(my);
       var cfg = REP[key], st = S.rp[key] = S.rp[key] || { flt: {} }, res = null;
+      if (!S.payNames && cfg.filters.some(function (f) { return f[2] === 'msel'; })) { setContent('<h1>' + cfg.title + '</h1><div class="loading">Memuat…</div>', my); loadPayNames().then(function () { if (my === seq) VIEWS[key](my); }, function () { S.payNames = []; if (my === seq) VIEWS[key](my); }); return; }
       var extra = cfg.filters.map(function (f) {
         var v = st.flt[f[0]] || '';
+        if (f[2] === 'msel') return '<label class="f">' + f[1] + '<select class="input" data-flt="' + f[0] + '"><option value="">Semua</option>' + (S.payNames || []).map(function (k) { return '<option ' + (v === k ? 'selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></label>';
         return f[2] === 'sel' ? '<label class="f">' + f[1] + '<select class="input" data-flt="' + f[0] + '"><option value="">Semua</option>' + Object.keys(f[3]).map(function (k) { return '<option value="' + k + '" ' + (v === k ? 'selected' : '') + '>' + esc(f[3][k]) + '</option>'; }).join('') + '</select></label>'
           : '<label class="f">' + f[1] + '<input class="input" data-flt="' + f[0] + '" value="' + esc(v) + '" placeholder="Cari…"></label>';
       }).join('');
@@ -654,7 +667,7 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
         res.branches.forEach(function (b) { if (b.ok) b.data.rows.forEach(function (r) { var x = Object.assign({ _branch: b.branch.name, _bid: b.branch.branch_id }, r); if (key === 'kehadiran') x._out_branch = r.out_time ? b.branch.name : ''; out.push(x); }); });
         cfg.filters.forEach(function (f) {
           var v = (st.flt[f[0]] || '').trim(); if (!v || f[0] === '_top') return;
-          out = out.filter(function (r) { var x = r[f[0]]; return f[2] === 'sel' ? String(x) === v : String(x == null ? '' : x).toLowerCase().indexOf(v.toLowerCase()) >= 0 || (f[0] === 'name' && String(r.user_id || '').toLowerCase().indexOf(v.toLowerCase()) >= 0); });
+          out = out.filter(function (r) { var x = r[f[0]]; if (f[2] === 'msel') return String(x || '').split(', ').indexOf(v) >= 0; return f[2] === 'sel' ? String(x) === v : String(x == null ? '' : x).toLowerCase().indexOf(v.toLowerCase()) >= 0 || (f[0] === 'name' && String(r.user_id || '').toLowerCase().indexOf(v.toLowerCase()) >= 0); });
         });
         if (cfg.sortBy) out.sort(function (a, b) { return b[cfg.sortBy] - a[cfg.sortBy]; });
         if (st.flt._top) out = out.slice(0, Number(st.flt._top));
@@ -805,24 +818,131 @@ window.MF_PUSAT_URL = 'https://script.google.com/macros/s/AKfycbx4X-bqbBhAJlDar5
     note: 'Promo aktif muncul di kasir cabang sebagai pilihan promo pada pesanan, selama tanggal berlaku dan minimal belanja terpenuhi.' });
 
   /* ---- Metode pembayaran ---- */
+  /* ---- Metode Pembayaran (semua cabang, ala ESB) ---- */
+  function loadPaySettings() {
+    return Promise.all(linked().map(function (b) { return api('master.list', { branch_id: b.branch_id, entity: 'Settings' }).then(function (r) { return { b: b, r: r }; }, function (e) { return { b: b, err: e.message }; }); }));
+  }
+  function loadPayNames() {
+    if (S.payNames) return Promise.resolve(S.payNames);
+    return loadPaySettings().then(function (list) { var n = {}; list.forEach(function (x) { if (x.r) Object.keys(x.r.payment_methods).forEach(function (k) { n[x.r.payment_methods[k]] = 1; }); }); S.payNames = Object.keys(n).sort(); return S.payNames; });
+  }
+  function payRows(list) {
+    var rows = {}, order = [];
+    var get = function (key, name, type, builtin) { if (!rows[key]) { rows[key] = { key: key, name: name, type: type, builtin: builtin, br: {} }; order.push(key); } return rows[key]; };
+    list.forEach(function (x) {
+      if (!x.r) return;
+      var st = x.r.settings, off = String(st.PAYMENT_METHODS_OFF || '').split(',').map(function (c) { return c.trim(); });
+      Object.keys(x.r.base_methods || {}).forEach(function (c) { get(c, x.r.base_methods[c], c === 'TUNAI' ? 'Tunai' : 'Non Tunai', c).br[x.b.branch_id] = { code: c, active: off.indexOf(c) < 0 }; });
+      (x.r.extra_methods || []).forEach(function (m) { var r = get('n:' + String(m.name).trim().toLowerCase(), String(m.name).trim(), 'Non Tunai', ''); r.br[x.b.branch_id] = { code: m.code, active: m.active !== false && off.indexOf(m.code) < 0, assigned: m.active !== false }; });
+    });
+    return order.map(function (k) { var r = rows[k]; r.on = Object.keys(r.br).filter(function (b) { return r.br[b].active; }); return r; });
+  }
+  /* simpan perubahan satu baris metode ke cabang-cabang: target = daftar branch_id yang harus aktif */
+  function savePayRow(list, row, name, target) {
+    var jobs = [];
+    list.forEach(function (x) {
+      if (!x.r) return;
+      var bid = x.b.branch_id, st = x.r.settings, on = target.indexOf(bid) >= 0;
+      var off = String(st.PAYMENT_METHODS_OFF || '').split(',').map(function (c) { return c.trim(); }).filter(String);
+      var ex = (x.r.extra_methods || []).map(function (m) { return Object.assign({}, m); });
+      var data = {};
+      if (row && row.builtin) {
+        var c = row.builtin, was = off.indexOf(c) < 0;
+        if (was === on) return;
+        off = off.filter(function (k) { return k !== c; }); if (!on) off.push(c);
+        data.PAYMENT_METHODS_OFF = off.join(',');
+      } else {
+        var cur = row && row.br[bid] ? ex.filter(function (m) { return m.code === row.br[bid].code; })[0] : null;
+        if (!cur) cur = ex.filter(function (m) { return String(m.name).trim().toLowerCase() === name.toLowerCase(); })[0];
+        if (!cur && !on) return;
+        if (!cur) {
+          var base = 'X_' + (name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'METODE'), code = base, n = 2;
+          while (ex.some(function (m) { return m.code === code; })) code = base + '_' + n++;
+          cur = { code: code, name: name, active: on }; ex.push(cur);
+        } else {
+          if (cur.name === name && (cur.active !== false) === on && (off.indexOf(cur.code) < 0 || !on)) return;
+          cur.name = name; cur.active = on;
+        }
+        if (on) off = off.filter(function (k) { return k !== cur.code; });
+        data.PAYMENT_METHODS_EXTRA = JSON.stringify(ex); data.PAYMENT_METHODS_OFF = off.join(',');
+      }
+      jobs.push(api('master.save', { branch_id: bid, entity: 'Settings', data: data }).then(function () { return null; }, function (e) { return x.b.name + ': ' + e.message; }));
+    });
+    return Promise.all(jobs).then(function (errs) { S.payNames = null; errs = errs.filter(Boolean); if (errs.length) throw new Error(errs.join('; ')); return jobs.length; });
+  }
   VIEWS.metode = function (my) {
     if (!linked().length) return noBranch(my);
-    var bid = pickBranch();
-    setContent(branchBar('Metode Pembayaran') + '<div class="loading">Memuat…</div>', my); bindBranchBar();
-    api('master.list', { branch_id: bid, entity: 'Settings' }).then(function (r) {
+    var st = S.pm = S.pm || { q: '', type: '', br: '', status: 'on', page: 1 };
+    setContent('<div class="row" style="margin-bottom:18px"><h1 style="margin:0">Metode Pembayaran</h1><span class="sp"></span><button class="btn orange" id="pmadd">+ Metode Pembayaran</button></div><div class="loading">Memuat…</div>', my);
+    $('#pmadd').onclick = function () { payForm(null); };
+    loadPaySettings().then(function (list) {
       if (my !== seq) return;
-      var off = String(r.settings.PAYMENT_METHODS_OFF || '').split(',').map(function (x) { return x.trim(); });
-      setContent(branchBar('Metode Pembayaran') + '<section class="card"><p class="muted" style="margin-top:0">Pilih metode bayar yang bisa dipakai kasir di cabang ini.</p><div class="tw"><table style="min-width:420px"><thead><tr><th>Nama metode</th><th>Tipe</th><th>Aktif</th></tr></thead><tbody>' +
-        Object.keys(r.payment_methods).map(function (k) { return '<tr><td><b>' + esc(r.payment_methods[k]) + '</b></td><td>' + (k === 'TUNAI' ? 'Tunai' : 'Non tunai') + '</td><td><label class="row"><input type="checkbox" data-pay="' + k + '" ' + (off.indexOf(k) < 0 ? 'checked' : '') + '> ' + (off.indexOf(k) < 0 ? 'Aktif' : 'Nonaktif') + '</label></td></tr>'; }).join('') +
-        '</tbody></table></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" id="pmok">Simpan</button></div></section>', my);
-      bindBranchBar();
-      $('#pmok').onclick = function () {
-        var offs = $$('[data-pay]').filter(function (c) { return !c.checked; }).map(function (c) { return c.dataset.pay; });
-        if (offs.length === Object.keys(r.payment_methods).length) return toast('Minimal satu metode harus aktif.', true);
-        var b = this; busy(b, true);
-        api('master.save', { branch_id: bid, entity: 'Settings', data: { PAYMENT_METHODS_OFF: offs.join(',') } }).then(function () { toast('Metode pembayaran disimpan'); go('metode'); }).catch(function (e) { busy(b, false); fail(e); });
+      var all = payRows(list), errs = list.filter(function (x) { return x.err; });
+      var bname = function (id) { return (S.branches.filter(function (b) { return b.branch_id === id; })[0] || {}).name || id; };
+      var draw = function () {
+        var rows = all.filter(function (r) {
+          return (!st.q || r.name.toLowerCase().indexOf(st.q.toLowerCase()) >= 0) && (!st.type || r.type === st.type) && (!st.br || r.br[st.br]) &&
+            (!st.status || (st.status === 'on' ? r.on.length > 0 : r.on.length === 0));
+        });
+        var per = 10, pages = Math.max(1, Math.ceil(rows.length / per)); if (st.page > pages) st.page = pages;
+        var shown = rows.slice((st.page - 1) * per, st.page * per);
+        var brCell = function (r) {
+          if (!r.on.length) return '<span class="muted">-</span>';
+          if (r.on.length === 1) return esc(bname(r.on[0]));
+          return '<details class="bdg"><summary>' + r.on.length + ' Cabang</summary><div>' + r.on.map(function (b) { return '<span>' + esc(bname(b)) + '</span>'; }).join('') + '</div></details>';
+        };
+        setContent('<div class="row" style="margin-bottom:18px"><h1 style="margin:0">Metode Pembayaran</h1><span class="sp"></span><button class="btn orange" id="pmadd">+ Metode Pembayaran</button></div>' +
+          (errs.length ? '<div class="warn">Cabang tidak terhubung: ' + errs.map(function (x) { return esc(x.b.name); }).join(', ') + '</div>' : '') +
+          '<section class="card"><div class="grid" style="margin-bottom:14px"><label class="f">Nama metode<input class="input" id="pq" placeholder="Cari berdasarkan nama metode pembayaran" value="' + esc(st.q) + '"></label>' +
+          '<label class="f">Tipe metode<select class="input" id="pt"><option value="">Semua tipe</option><option ' + (st.type === 'Tunai' ? 'selected' : '') + '>Tunai</option><option ' + (st.type === 'Non Tunai' ? 'selected' : '') + '>Non Tunai</option></select></label>' +
+          '<label class="f">Cabang<select class="input" id="pb"><option value="">Semua cabang</option>' + linked().map(function (b) { return '<option value="' + b.branch_id + '" ' + (st.br === b.branch_id ? 'selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="f">Status<select class="input" id="ps"><option value="on" ' + (st.status === 'on' ? 'selected' : '') + '>Aktif</option><option value="off" ' + (st.status === 'off' ? 'selected' : '') + '>Tidak aktif</option><option value="" ' + (!st.status ? 'selected' : '') + '>Semua</option></select></label></div>' +
+          '<div class="tw"><table style="min-width:760px"><thead><tr><th>Nama metode pembayaran</th><th>Tipe metode</th><th style="text-align:center">Cabang</th><th style="text-align:center">Status</th><th></th></tr></thead><tbody>' +
+          (shown.length ? shown.map(function (r) { var i = all.indexOf(r); return '<tr><td>' + esc(r.name) + '</td><td>' + r.type + '</td><td style="text-align:center">' + brCell(r) + '</td><td style="text-align:center"><label class="sw" title="' + (r.on.length ? 'Aktif' : 'Tidak aktif') + '"><input type="checkbox" data-tg="' + i + '" ' + (r.on.length ? 'checked' : '') + ' aria-label="Status ' + esc(r.name) + '"><span></span></label></td><td style="text-align:right"><button class="btn sm icon-ed" data-ed="' + i + '" aria-label="Ubah ' + esc(r.name) + '">' + SVG('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>') + '</button></td></tr>'; }).join('') : '<tr><td colspan="5" class="muted">Tidak ada data.</td></tr>') +
+          '</tbody></table></div><div class="row" style="margin-top:14px"><div class="pg">' + (pages > 1 ? '<button data-pg="' + (st.page - 1) + '" ' + (st.page === 1 ? 'disabled' : '') + '>‹</button>' + Array.apply(null, Array(pages)).map(function (_, k) { return '<button data-pg="' + (k + 1) + '" class="' + (st.page === k + 1 ? 'on' : '') + '">' + (k + 1) + '</button>'; }).join('') + '<button data-pg="' + (st.page + 1) + '" ' + (st.page === pages ? 'disabled' : '') + '>›</button>' : '') + '</div><span class="sp"></span><b style="font-size:14px">Menampilkan ' + (rows.length ? (st.page - 1) * per + 1 : 0) + '-' + Math.min(st.page * per, rows.length) + ' dari ' + rows.length + ' data</b></div></section>', my);
+        $('#pmadd').onclick = function () { payForm(null); };
+        $('#pq').oninput = function () { st.q = this.value; st.page = 1; var c = this.selectionStart; draw(); var n = $('#pq'); n.focus(); n.setSelectionRange(c, c); };
+        $('#pt').onchange = function () { st.type = this.value; st.page = 1; draw(); };
+        $('#pb').onchange = function () { st.br = this.value; st.page = 1; draw(); };
+        $('#ps').onchange = function () { st.status = this.value; st.page = 1; draw(); };
+        $$('[data-pg]').forEach(function (b) { b.onclick = function () { st.page = Number(b.dataset.pg); draw(); }; });
+        $$('[data-ed]').forEach(function (b) { b.onclick = function () { payForm(all[Number(b.dataset.ed)]); }; });
+        $$('[data-tg]').forEach(function (c) { c.onchange = function () {
+          var r = all[Number(c.dataset.tg)], turnOn = c.checked;
+          var target = turnOn ? Object.keys(r.br) : [];
+          if (!turnOn && r.key === 'TUNAI') { c.checked = true; return toast('Tunai tidak bisa dimatikan di semua cabang. Atur per cabang lewat tombol ubah.', true); }
+          c.disabled = true;
+          savePayRow(list, r, r.name, target).then(function () { toast(r.name + (turnOn ? ' diaktifkan' : ' dinonaktifkan')); go('metode'); }).catch(function (e) { c.disabled = false; c.checked = !turnOn; fail(e); });
+        }; });
       };
-    }).catch(function (e) { setContent(branchBar('Metode Pembayaran') + '<div class="err">' + esc(e.message) + '</div>', my); bindBranchBar(); });
+      draw();
+      function payForm(row) {
+        var isNew = !row, sel = row ? row.on.slice() : [];
+        var bl = list.filter(function (x) { return x.r; });
+        setContent('<h1>' + (isNew ? 'Tambah' : 'Ubah') + ' Metode Pembayaran</h1><section class="card" style="max-width:820px"><form id="pmf" autocomplete="off">' +
+          '<label class="f">Tipe metode *<select class="input" id="pft"' + (isNew ? '' : ' disabled') + '>' + (isNew ? '<option value="">Pilih tipe metode</option><option>Non Tunai</option>' : '<option>' + row.type + '</option>') + '</select></label>' +
+          '<label class="f" style="margin-top:12px">Nama metode *<input class="input" id="pfn" maxlength="40" placeholder="Contoh: EDC BCA, GoFood, Transfer Bank" value="' + esc(row ? row.name : '') + '"' + (row && row.builtin ? ' disabled' : '') + '></label>' +
+          '<div class="f" style="margin-top:12px"><span>Cabang *</span><div class="chk-list"><label class="row"><input type="checkbox" id="pfall"> <b>Pilih semua cabang</b></label>' +
+          bl.map(function (x) { return '<label class="row"><input type="checkbox" data-pfb="' + x.b.branch_id + '" ' + (sel.indexOf(x.b.branch_id) >= 0 ? 'checked' : '') + '> ' + esc(x.b.name) + '</label>'; }).join('') + '</div></div>' +
+          (isNew ? '<p class="muted" style="font-size:13px">Metode tambahan selalu bertipe Non Tunai (tidak masuk uang laci). Tunai sudah tersedia bawaan.</p>' : row.builtin ? '<p class="muted" style="font-size:13px">Metode bawaan: nama dan tipe tidak bisa diubah, hanya cabang yang memakainya.</p>' : '') +
+          '</form></section><div class="row" style="justify-content:flex-end;gap:10px;max-width:820px"><button class="btn" id="pfx">Batal</button><button class="btn orange" id="pfok">Simpan</button></div>', seq);
+        var syncAll = function () { var cs = $$('[data-pfb]'); $('#pfall').checked = cs.length && cs.every(function (c) { return c.checked; }); };
+        syncAll();
+        $('#pfall').onchange = function () { var on = this.checked; $$('[data-pfb]').forEach(function (c) { c.checked = on; }); };
+        $$('[data-pfb]').forEach(function (c) { c.onchange = syncAll; });
+        $('#pfx').onclick = function () { go('metode'); };
+        $('#pfok').onclick = function () {
+          var name = $('#pfn').value.trim().replace(/\s+/g, ' '), target = $$('[data-pfb]').filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.pfb; });
+          if (isNew && !$('#pft').value) return toast('Pilih tipe metode.', true);
+          if (!name) return toast('Isi nama metode.', true);
+          if (!target.length) return toast('Pilih minimal satu cabang.', true);
+          if ((isNew || !row.builtin) && all.some(function (r) { return r !== row && r.name.toLowerCase() === name.toLowerCase(); })) return toast('Nama metode "' + name + '" sudah ada.', true);
+          var b = this; busy(b, true);
+          savePayRow(list, row, name, target).then(function (n) { toast('Metode pembayaran disimpan' + (n ? ' (' + n + ' cabang)' : '')); go('metode'); }).catch(function (e) { busy(b, false); fail(e); });
+        };
+      }
+    }).catch(function (e) { setContent('<h1>Metode Pembayaran</h1><div class="err">' + esc(e.message) + '</div>', my); });
+    function payForm() { toast('Tunggu data selesai dimuat.'); }
   };
 
   /* ---- Printer & tampilan struk ---- */
