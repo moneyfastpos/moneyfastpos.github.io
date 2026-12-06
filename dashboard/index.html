@@ -482,7 +482,7 @@ function content(html, seq) {
 
 /* ================= POS ================= */
 function newPos() {
-  return { order: null, type: 'TAKEAWAY', table: null, table_name: '', discApprover: null, lines: [], promo_id: '', discount_type: 'AMOUNT', discount_value: 0, voucher_code: '', notes: '', delivery_info: '', customer: null, totals: null, dirty: false, reqId: uuid() };
+  return { order: null, type: 'TAKEAWAY', table: null, table_name: '', discApprover: null, lines: [], promo_id: '', discount_type: 'AMOUNT', discount_value: 0, voucher_code: '', notes: '', delivery_info: '', customer: null, pax: 1, totals: null, dirty: false, reqId: uuid() };
 }
 function loadOrder(o) {
   var p = newPos();
@@ -491,7 +491,7 @@ function loadOrder(o) {
     return { key: i.item_id, item_id: i.item_id, product_id: i.product_id, name: i.name, price: Number(i.unit_price), qty: Number(i.qty), note: i.note || '', sent_qty: Number(i.sent_qty) || 0 };
   });
   p.promo_id = o.promo_id || ''; p.discount_type = o.discount_type || 'AMOUNT'; p.discount_value = Number(o.discount_value) || 0;
-  p.voucher_code = o.voucher_code || ''; p.notes = o.notes || ''; p.delivery_info = o.delivery_info || '';
+  p.voucher_code = o.voucher_code || ''; p.notes = o.notes || ''; p.delivery_info = o.delivery_info || ''; p.pax = Number(o.pax) || 1;
   p.customer = o.customer_id ? { customer_id: o.customer_id, name: o.customer_name } : null;
   p.totals = o; p.dirty = false;
   S.pos = p;
@@ -516,7 +516,7 @@ function payloadFromPos() {
     delivery_info: p.delivery_info, notes: p.notes,
     discount_approver_id: p.discApprover ? p.discApprover.id : '', discount_approver_pin: p.discApprover ? p.discApprover.pin : '',
     customer_id: p.customer ? p.customer.customer_id : '', promo_id: p.promo_id, discount_type: p.discount_type,
-    discount_value: p.discount_value, voucher_code: p.voucher_code,
+    discount_value: p.discount_value, voucher_code: p.voucher_code, pax: p.pax,
     items: p.lines.map(function (l) { return { item_id: l.item_id || '', product_id: l.product_id, qty: l.qty, note: l.note }; })
   };
 }
@@ -613,7 +613,7 @@ function renderCart() {
         ? '<div class="row" style="margin-bottom:6px"><div class="seg" id="dtype"><button data-d="AMOUNT" class="' + (p.discount_type === 'AMOUNT' ? 'active' : '') + '">Rp</button><button data-d="PERCENT" class="' + (p.discount_type === 'PERCENT' ? 'active' : '') + '">%</button></div>' +
           '<input class="input" id="dval" inputmode="numeric" placeholder="Diskon manual" value="' + (p.discount_value || '') + '"></div>'
         : '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="discSpv">🔒 Diskon (perlu SPV)</button>' + (p.discount_value ? '<span class="muted">Diskon ' + (p.discount_type === 'PERCENT' ? p.discount_value + '%' : rp(p.discount_value)) + (p.discApprover ? ' · disetujui ' + esc(p.discApprover.id) : '') + '</span>' : '') + '</div>') +
-      '<input class="input" id="onote" placeholder="Catatan pesanan" value="' + esc(p.notes) + '" style="margin-bottom:8px">';
+      '<div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:nowrap"><input class="input" id="onote" placeholder="Catatan pesanan" value="' + esc(p.notes) + '" style="flex:1;min-width:0"><label class="row" style="gap:6px;font-size:13px;white-space:nowrap">Pax<input class="input" id="opax" type="number" min="1" max="99" inputmode="numeric" value="' + (p.pax || 1) + '" style="width:64px" aria-label="Jumlah tamu (pax)"></label></div>';
     if (t && t.error) sum += '<div class="badge bad" style="display:block;white-space:normal">' + esc(t.error) + '</div>';
     else if (t) {
       sum += '<div class="r"><span>Subtotal</span><span class="money">' + rp(t.subtotal) + '</span></div>' +
@@ -622,6 +622,7 @@ function renderCart() {
         (Number(t.voucher_amount) ? '<div class="r neg"><span>Voucher ' + esc(p.voucher_code) + '</span><span class="money">-' + rp(t.voucher_amount) + '</span></div>' : '') +
         (Number(t.service_amount) ? '<div class="r"><span>Service ' + t.service_rate + '%</span><span class="money">' + rp(t.service_amount) + '</span></div>' : '') +
         (Number(t.tax_rate) ? '<div class="r"><span>Pajak ' + t.tax_rate + '%' + (String(t.tax_inclusive) === 'true' || t.tax_inclusive === true ? ' (termasuk dalam harga)' : '') + '</span><span class="money">' + rp(t.tax_amount) + '</span></div>' : '') +
+        (Number(t.rounding) ? '<div class="r"><span>Pembulatan</span><span class="money">' + (t.rounding < 0 ? '-' : '') + rp(Math.abs(t.rounding)) + '</span></div>' : '') +
         '<div class="r total"><span>Total</span><span class="money">' + rp(t.total) + '</span></div>' +
         (p.order && Number(p.order.paid_amount) > 0 && !p.dirty ? '<div class="r"><b>Sisa tagihan</b><b class="money">' + rp(p.order.remaining) + '</b></div>' : '');
       (t.warnings || []).forEach(function (w) { sum += '<div class="muted" style="font-size:12px">⚠ ' + esc(w) + '</div>'; });
@@ -672,6 +673,7 @@ function renderCart() {
   bind('#voucher', 'onchange', function (e) { p.voucher_code = e.target.value.trim().toUpperCase(); markDirty(); });
   bind('#dval', 'onchange', function (e) { p.discount_value = numIn(e.target.value); markDirty(); });
   bind('#onote', 'onchange', function (e) { p.notes = e.target.value; p.dirty = true; });
+  bind('#opax', 'onchange', function (e) { var v = Math.floor(Number(e.target.value)); if (!(v >= 1 && v <= 99)) { toast('Pax harus 1–99.', 'err'); e.target.value = p.pax || 1; return; } p.pax = v; p.dirty = true; });
   el.querySelectorAll('#dtype button').forEach(function (bt) { bt.onclick = function () { p.discount_type = bt.dataset.d; markDirty(); }; });
   bind('#discSpv', 'onclick', function () {
     var m = modal('Diskon — persetujuan SPV',
@@ -768,12 +770,14 @@ function availabilityModal() {
 
 /* ---------- pembayaran ---------- */
 function payModal(order) {
-  var st = { method: 'TUNAI', amount: order.remaining, tendered: '', reference: '', reqId: uuid(), order: order };
-  var m = modal('Pembayaran ' + order.order_no, '<div id="pbody"></div>', '<button class="btn" data-close2>Tutup</button><button class="btn primary lg" id="payGo">Konfirmasi pembayaran</button>', { sticky: true });
+  var PK = S.boot.payment_kinds || {}, isCashM = function (c) { return (PK[c] || (c === 'TUNAI' ? 'CASH' : 'NONCASH')) === 'CASH'; };
+  var firstM = Object.keys(S.boot.payment_methods || {}).filter(isCashM)[0] || Object.keys(S.boot.payment_methods || {})[0] || 'TUNAI';
+  var st = { method: firstM, amount: order.remaining, tendered: '', reference: '', reqId: uuid(), order: order };
+  var m = modal('Pembayaran ' + order.order_no, '<div id="pbody"></div>', '<button class="btn" data-close2>Tutup</button>' + (Number(order.paid_amount) > 0 ? '' : '<button class="btn" id="payNs" title="Tutup pesanan tanpa pembayaran (perlu persetujuan SPV)">Non Sales</button>') + '<button class="btn primary lg" id="payGo">Konfirmasi pembayaran</button>', { sticky: true });
   m.q('[data-close2]').onclick = function () { m.close(); if (S.view === 'pos') { loadOrder(st.order); renderPOS(); } };
   var draw = function () {
     var o = st.order, rem = o.remaining;
-    var cash = st.method === 'TUNAI';
+    var cash = isCashM(st.method);
     var tendered = numIn(st.tendered);
     var amt = numIn(st.amount) || rem;
     var change = cash ? Math.max(0, tendered - Math.min(amt, rem)) : 0;
@@ -797,11 +801,30 @@ function payModal(order) {
     if (m.q('#pref')) m.q('#pref').oninput = function (e) { st.reference = e.target.value; };
   };
   draw();
+  if (m.q('#payNs')) m.q('#payNs').onclick = function () {
+    var o = st.order, mgr = isMgr();
+    var n = modal('Non Sales — ' + o.order_no,
+      '<div class="muted" style="font-size:13px;margin-bottom:8px">Pesanan ditutup <b>tanpa pembayaran</b> dan tidak dihitung sebagai penjualan (mis. konsumsi karyawan, komplimen, uji resep). Stok tetap dipotong.</div>' +
+      '<label class="f">Alasan *</label><input class="input" id="nsr" placeholder="Contoh: makan karyawan shift pagi" maxlength="80">' +
+      (mgr ? '' : '<div class="grid2" style="margin-top:8px"><div><label class="f">ID SPV</label><input class="input" id="nsi" placeholder="U002"></div><div><label class="f">PIN SPV</label><input class="input" id="nsp" type="password" inputmode="numeric"></div></div>'),
+      '<button class="btn primary" id="nsok">Tutup sebagai Non Sales</button>');
+    n.q('#nsok').onclick = function () {
+      var b = this, reason = n.q('#nsr').value.trim();
+      if (reason.length < 3) return toast('Isi alasan Non Sales.', 'err');
+      if (!mgr && (!n.q('#nsi').value || !n.q('#nsp').value)) return toast('Isi ID dan PIN SPV.', 'err');
+      busy(b, true);
+      call('order.nonsales', { order_id: o.order_id, reason: reason, approver_id: mgr ? '' : n.q('#nsi').value.trim(), approver_pin: mgr ? '' : n.q('#nsp').value }).then(function (res) {
+        n.close(); m.close(); S.pos = newPos(); toast('Pesanan ' + res.order_no + ' ditutup sebagai Non Sales.', 'ok');
+        refreshBoot().then(function () { if (S.view === 'pos') renderPOS(); });
+        receiptModal(res.order_id, false, 0, { auto: true, cash: false, unsent: [], order: res });
+      }).catch(function (e) { busy(b, false); fail(e); });
+    };
+  };
   m.q('#payGo').onclick = function () {
     var btn = this, o = st.order, rem = o.remaining;
     var amt = Math.min(numIn(st.amount) || rem, rem);
     var tender = { method: st.method, amount: amt, reference: st.reference };
-    if (st.method === 'TUNAI') {
+    if (isCashM(st.method)) {
       var tend = numIn(st.tendered) || amt;
       if (tend < amt) { if (!confirm('Uang diterima kurang dari nominal. Catat ' + rp(tend) + ' sebagai pembayaran sebagian?')) return; tender.amount = tend; }
       tender.tendered = tend;
@@ -815,7 +838,7 @@ function payModal(order) {
         m.close();
         S.pos = newPos();
         refreshBoot().then(function () { if (S.view === 'pos') renderPOS(); });
-        receiptModal(res.order_id, false, res.last_change, { auto: true, cash: st.method === 'TUNAI' || tender.method === 'TUNAI', unsent: unsent, order: res });
+        receiptModal(res.order_id, false, res.last_change, { auto: true, cash: isCashM(st.method) || isCashM(tender.method), unsent: unsent, order: res });
       } else { toast((res.duplicate ? 'Pembayaran sudah tercatat sebelumnya. ' : 'Pembayaran tercatat. ') + 'Sisa ' + rp(res.remaining), 'ok'); draw(); }
     }).catch(function (e) { busy(btn, false); fail(e); });
   };
@@ -832,16 +855,18 @@ function receiptHtml(r) {
     (r.env === 'TEST' ? '<div class="c b">*** LATIHAN — BUKAN TRANSAKSI ***</div>' : '') +
     (r.reprint ? '<div class="c b">*** CETAK ULANG ***</div>' : '') +
     (r.status === 'VOID' ? '<div class="c b">*** DIBATALKAN ***</div>' : '') +
+    (r.status === 'NON_SALES' ? '<div class="c b">*** NON SALES — TIDAK DIBAYAR ***</div>' : '') +
     row('No', esc(r.order_no)) + row('Tgl', esc(String(r.closed_at || r.opened_at).slice(0, 16))) + row('Kasir', esc(r.cashier_name)) +
     row('Tipe', esc(S.boot.order_types[r.order_type] || r.order_type) + (r.table_name ? ' / Meja ' + esc(String(r.table_name).replace(/^Meja /, '')) : '')) +
-    (r.customer_name ? row('Pelanggan', esc(r.customer_name)) : '') + (r.delivery_info ? '<div>' + esc(r.delivery_info) + '</div>' : '') + '<hr>' + lines + '<hr>' +
+    row('Pax', Number(r.pax) || 1) + (r.customer_name ? row('Pelanggan', esc(r.customer_name)) : '') + (r.delivery_info ? '<div>' + esc(r.delivery_info) + '</div>' : '') + '<hr>' + lines + '<hr>' +
     row('Subtotal', NF.format(r.subtotal)) +
     (Number(r.promo_amount) ? row('Promo ' + esc(r.promo_name), '-' + NF.format(r.promo_amount)) : '') +
     (Number(r.discount_amount) ? row('Diskon' + (r.discount_type === 'PERCENT' ? ' ' + r.discount_value + '%' : ''), '-' + NF.format(r.discount_amount)) : '') +
     (Number(r.voucher_amount) ? row('Voucher ' + esc(r.voucher_code), '-' + NF.format(r.voucher_amount)) : '') +
     (Number(r.service_amount) ? row('Service ' + r.service_rate + '%', NF.format(r.service_amount)) : '') +
     (Number(r.tax_rate) ? row('Pajak ' + r.tax_rate + '%' + (String(r.tax_inclusive) === 'true' ? ' (termasuk)' : ''), NF.format(r.tax_amount)) : '') +
-    row('TOTAL', 'Rp' + NF.format(r.total), true) + '<hr>' + pays + '<hr>' +
+    (Number(r.rounding) ? row('Pembulatan', (r.rounding < 0 ? '-' : '') + NF.format(Math.abs(r.rounding))) : '') +
+    row('TOTAL', 'Rp' + NF.format(r.total), true) + '<hr>' + (r.status === 'NON_SALES' ? '<div>Non Sales: ' + esc(r.nonsales_reason || '') + '</div>' : pays) + '<hr>' +
     '<div class="c">' + esc(r.outlet.footer) + '</div><div class="c" style="font-size:10px">Dicetak ' + esc(r.printed_at) + '</div></div>';
 }
 function receiptModal(orderId, reprint, change, after) {
@@ -1078,7 +1103,8 @@ VIEWS.report = function () {
     var kp = function (l, v, sub) { return '<div class="card"><div class="l">' + l + '</div><div class="v money">' + v + '</div>' + (sub ? '<div class="muted" style="font-size:12px">' + sub + '</div>' : '') + '</div>'; };
     var html = '<div class="card" style="margin-bottom:12px;background:var(--info-soft);border-color:#c8dbef"><b>Catatan pajak:</b> ' + esc(r.tax_label) + (r.env === 'TEST' ? ' <span class="badge warn">DATA LATIHAN</span>' : '') + '</div>' +
       '<div class="kpi">' + kp('Penjualan kotor', rp(r.gross_sales), r.orders_count + ' transaksi lunas') + kp('Diskon/promo/voucher', neg(r.discounts)) + kp('Penjualan bersih', rp(r.net_sales), 'di luar pajak & service') +
-      kp('Service', rp(r.service)) + kp('Pajak', rp(r.tax)) + kp('Total penjualan', rp(r.total_sales), 'termasuk pajak') +
+      kp('Service', rp(r.service)) + kp('Pajak', rp(r.tax)) + (Number(r.rounding) ? kp('Pembulatan', rp(r.rounding)) : '') + kp('Total penjualan', rp(r.total_sales), 'termasuk pajak') + kp('Total pax', String(r.pax || 0)) +
+      (r.non_sales && r.non_sales.count ? kp('Non Sales', rp(r.non_sales.value), r.non_sales.count + ' pesanan tanpa bayar (tidak dihitung penjualan)') : '') +
       kp('Koreksi pembatalan', neg(r.corrections.total), r.corrections.count + ' transaksi lunas dibatalkan') + kp('Bersih setelah koreksi', rp(r.net_sales_after_corrections)) +
       kp('Uang diterima (net)', rp(r.collected_net)) + kp('Pengeluaran', neg(r.expenses.total)) + kp('Uang diterima − pengeluaran', rp(r.cash_after_expenses)) + '</div>' +
       '<div class="grid2" style="margin-top:12px;align-items:start"><div class="card"><h3>Pembayaran per metode</h3><table class="t"><tr><th>Metode</th><th class="right">Trx</th><th class="right">Diterima</th><th class="right">Koreksi</th><th class="right">Net</th></tr>' +
@@ -1336,8 +1362,10 @@ var PR = (function () {
     if (r.env === 'TEST') e.align('c').bold(1).line('*** LATIHAN - BUKAN TRANSAKSI ***').bold(0).align('l');
     if (r.reprint) e.align('c').bold(1).line('*** CETAK ULANG ***').bold(0).align('l');
     if (r.status === 'VOID') e.align('c').bold(1).line('*** DIBATALKAN ***').bold(0).align('l');
+    if (r.status === 'NON_SALES') e.align('c').bold(1).line('*** NON SALES ***').bold(0).align('l');
     e.lr('No', r.order_no).lr('Tgl', String(r.closed_at || r.opened_at).slice(0, 16)).lr('Kasir', r.cashier_name || '-');
     e.lr('Tipe', (OT[r.order_type] || r.order_type) + (r.table_name ? ' / Meja ' + String(r.table_name).replace(/^Meja /, '') : ''));
+    e.lr('Pax', String(Number(r.pax) || 1));
     if (r.customer_name) e.lr('Pelanggan', r.customer_name);
     if (r.delivery_info) e.wrap(r.delivery_info);
     e.hr();
@@ -1351,7 +1379,9 @@ var PR = (function () {
     if (Number(r.voucher_amount)) e.lr('Voucher ' + (r.voucher_code || ''), '-' + NF.format(r.voucher_amount));
     if (Number(r.service_amount)) e.lr('Service ' + r.service_rate + '%', NF.format(r.service_amount));
     if (Number(r.tax_rate)) e.lr('Pajak ' + r.tax_rate + '%', NF.format(r.tax_amount));
+    if (Number(r.rounding)) e.lr('Pembulatan', (r.rounding < 0 ? '-' : '') + NF.format(Math.abs(r.rounding)));
     e.bold(1).lr('TOTAL', 'Rp' + NF.format(r.total)).bold(0).hr();
+    if (r.status === 'NON_SALES') e.wrap('Non Sales: ' + (r.nonsales_reason || ''));
     r.payments.forEach(function (p) {
       e.lr((PM[p.method] || p.method) + (p.type === 'REVERSAL' ? ' (koreksi)' : ''), NF.format(p.amount));
       if (Number(p.change)) e.lr('Kembali', NF.format(p.change));
