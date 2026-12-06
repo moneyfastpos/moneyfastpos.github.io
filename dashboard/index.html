@@ -289,6 +289,7 @@ function esc(v) { return String(v === null || v === undefined ? '' : v).replace(
 var NF = new Intl.NumberFormat('id-ID');
 function neg(n) { return Number(n) ? '-' + rp(n) : rp(0); }
 function rp(n) { n = Math.round(Number(n) || 0); return (n < 0 ? '-Rp' : 'Rp') + NF.format(Math.abs(n)); }
+function PML() { return (S.boot && (S.boot.payment_labels || S.boot.payment_methods)) || {}; }
 function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); } }
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 function payFirst() { return !S.boot || S.boot.settings.ORDER_FLOW !== 'OPEN_BILL'; }
@@ -781,13 +782,13 @@ function payModal(order) {
     m.q('#pbody').innerHTML =
       '<div class="muted" style="text-align:center">Total ' + rp(o.total) + (Number(o.paid_amount) ? ' · dibayar ' + rp(o.paid_amount) : '') + '</div>' +
       '<div class="paybig money">' + rp(rem) + '</div><div class="muted" style="text-align:center;margin-bottom:12px">sisa tagihan</div>' +
-      '<div class="methods">' + Object.keys(S.boot.payment_methods).map(function (k) { return '<button class="btn ' + (st.method === k ? 'primary' : '') + '" data-m="' + k + '">' + esc(S.boot.payment_methods[k]) + '</button>'; }).join('') + '</div>' +
+      '<div class="methods">' + Object.keys(S.boot.payment_methods).map(function (k) { return '<button class="btn ' + (st.method === k ? 'primary' : '') + '" data-m="' + k + '">' + esc(PML()[k]) + '</button>'; }).join('') + '</div>' +
       '<div class="grid2"><div><label class="f">Nominal dibayar (pisah tagihan: isi sebagian)</label><input class="input" id="pamt" inputmode="numeric" value="' + (numIn(st.amount) || rem) + '"></div>' +
       '<div><label class="f">Bagi rata</label><div class="row"><input class="input" id="split" inputmode="numeric" placeholder="jumlah orang"><button class="btn" id="splitGo">Bagi</button></div></div></div>' +
       (cash ? '<label class="f">Uang diterima</label><input class="input" id="ptend" inputmode="numeric" value="' + esc(st.tendered) + '" placeholder="0"><div class="quick">' + quick.map(function (v) { return '<button class="btn sm" data-q="' + v + '">' + (v === rem ? 'Uang pas' : rp(v)) + '</button>'; }).join('') + '</div>' +
         '<div class="card" style="margin-top:10px;text-align:center"><div class="muted">Kembalian</div><div class="paybig money" style="color:var(--ok)">' + rp(change) + '</div></div>'
         : '<label class="f">No. referensi / approval code (opsional)</label><input class="input" id="pref" value="' + esc(st.reference) + '"><div class="muted" style="margin-top:8px">⚠ Pastikan pembayaran sudah BERHASIL di mesin EDC / aplikasi QRIS / dompet digital sebelum konfirmasi.</div>') +
-      (o.payments && o.payments.length ? '<h4>Pembayaran tercatat</h4><table class="t">' + o.payments.map(function (x) { return '<tr><td>' + esc(S.boot.payment_methods[x.method] || x.method) + (x.type === 'REVERSAL' ? ' (koreksi)' : '') + '</td><td class="right money">' + rp(x.amount) + '</td></tr>'; }).join('') + '</table>' : '');
+      (o.payments && o.payments.length ? '<h4>Pembayaran tercatat</h4><table class="t">' + o.payments.map(function (x) { return '<tr><td>' + esc(PML()[x.method] || x.method) + (x.type === 'REVERSAL' ? ' (koreksi)' : '') + '</td><td class="right money">' + rp(x.amount) + '</td></tr>'; }).join('') + '</table>' : '');
     m.el.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { st.method = b.dataset.m; draw(); }; });
     m.el.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { st.tendered = b.dataset.q; draw(); }; });
     m.q('#pamt').onchange = function (e) { st.amount = numIn(e.target.value); draw(); };
@@ -826,7 +827,7 @@ function receiptHtml(r) {
     return '<div>' + esc(i.name) + '</div><div class="rr"><span>&nbsp;' + i.qty + ' x ' + NF.format(i.unit_price) + '</span><span>' + NF.format(i.line_total) + '</span></div>' + (i.note ? '<div>&nbsp;* ' + esc(i.note) + '</div>' : '');
   }).join('');
   var row = function (l, v, b) { return '<div class="rr ' + (b ? 'b' : '') + '"><span>' + l + '</span><span>' + v + '</span></div>'; };
-  var pays = r.payments.map(function (p) { return row(esc((S.boot.payment_methods[p.method] || p.method) + (p.type === 'REVERSAL' ? ' (koreksi)' : '')), NF.format(p.amount)) + (Number(p.change) ? row('Kembali', NF.format(p.change)) : ''); }).join('');
+  var pays = r.payments.map(function (p) { return row(esc((PML()[p.method] || p.method) + (p.type === 'REVERSAL' ? ' (koreksi)' : '')), NF.format(p.amount)) + (Number(p.change) ? row('Kembali', NF.format(p.change)) : ''); }).join('');
   return '<div class="receipt">' + (window.LOGO_BW ? '<img class="logo" src="' + window.LOGO_BW + '" alt="">' : '') + '<div class="c b">' + esc(r.outlet.name) + '</div><div class="c">' + esc(r.outlet.address) + '</div><div class="c">WA ' + esc(r.outlet.phone) + '</div><hr>' +
     (r.env === 'TEST' ? '<div class="c b">*** LATIHAN — BUKAN TRANSAKSI ***</div>' : '') +
     (r.reprint ? '<div class="c b">*** CETAK ULANG ***</div>' : '') +
@@ -987,7 +988,7 @@ function orderDetail(id) {
     var m = modal('Transaksi ' + o.order_no,
       '<div class="grid2"><div><span class="muted">Status</span><br><b>' + esc(o.status) + '</b>' + (o.void_reason ? '<br><span class="muted">Alasan batal: ' + esc(o.void_reason) + '</span>' : '') + '</div><div><span class="muted">Dibuka / ditutup</span><br>' + esc(o.opened_at) + '<br>' + esc(o.closed_at) + '</div></div>' +
       '<h4>Item</h4><table class="t">' + o.items.map(function (i) { return '<tr style="' + (i.status === 'VOID' ? 'text-decoration:line-through;color:#999' : '') + '"><td>' + esc(i.name) + (i.note ? '<div class="muted">' + esc(i.note) + '</div>' : '') + '</td><td>' + i.qty + '×' + rp(i.unit_price) + '</td><td class="right money">' + rp(i.line_total) + '</td></tr>'; }).join('') + '</table>' +
-      '<h4>Pembayaran</h4>' + (o.payments.length ? '<table class="t">' + o.payments.map(function (p) { return '<tr><td>' + esc(S.boot.payment_methods[p.method] || p.method) + (p.type === 'REVERSAL' ? ' <span class="badge bad">koreksi</span>' : '') + '</td><td>' + esc(p.reference) + '</td><td>' + esc(p.created_at) + '</td><td class="right money">' + rp(p.amount) + '</td></tr>'; }).join('') + '</table>' : '<div class="muted">Belum ada</div>') +
+      '<h4>Pembayaran</h4>' + (o.payments.length ? '<table class="t">' + o.payments.map(function (p) { return '<tr><td>' + esc(PML()[p.method] || p.method) + (p.type === 'REVERSAL' ? ' <span class="badge bad">koreksi</span>' : '') + '</td><td>' + esc(p.reference) + '</td><td>' + esc(p.created_at) + '</td><td class="right money">' + rp(p.amount) + '</td></tr>'; }).join('') + '</table>' : '<div class="muted">Belum ada</div>') +
       '<div class="sum" style="margin-top:10px"><div class="r"><span>Subtotal</span><span>' + rp(o.subtotal) + '</span></div><div class="r"><span>Diskon/promo/voucher</span><span>-' + rp(Number(o.promo_amount) + Number(o.discount_amount) + Number(o.voucher_amount)) + '</span></div><div class="r"><span>Service</span><span>' + rp(o.service_amount) + '</span></div><div class="r"><span>Pajak</span><span>' + rp(o.tax_amount) + '</span></div><div class="r total"><span>Total</span><span>' + rp(o.total) + '</span></div></div>',
       (o.status !== 'VOID' ? '<button class="btn bad" id="dv">Ajukan pembatalan</button>' : '') + (o.status === 'OPEN' ? '<button class="btn" id="dopen">Buka di kasir</button>' : '') + '<button class="btn primary" id="dprint">🖨 Cetak ulang</button>', { wide: true });
     if (m.q('#dv')) m.q('#dv').onclick = function () { m.close(); voidDialog(o, 'ORDER'); };
@@ -1007,7 +1008,7 @@ VIEWS.shift = function () {
     } else {
       html += '<h3>Shift aktif <span class="badge ok">TERBUKA</span></h3><div class="muted">Dibuka ' + esc(sh.opened_at) + ' · hari operasional ' + esc(sh.business_date) + '</div>' +
         '<table class="t" style="margin-top:10px"><tr><td>Saldo awal</td><td class="right money">' + rp(sh.opening_cash) + '</td></tr><tr><td>+ Penjualan tunai</td><td class="right money">' + rp(sh.cash_sales) + '</td></tr><tr><td>− Refund tunai (koreksi batal)</td><td class="right money">' + rp(sh.cash_refunds) + '</td></tr><tr><td>− Pengeluaran dari laci</td><td class="right money">' + neg(sh.cash_expenses) + '</td></tr><tr><th>Kas menurut sistem</th><th class="right money">' + rp(sh.expected_cash) + '</th></tr></table>' +
-        '<div class="muted" style="margin-top:8px;font-size:12px">Non-tunai (tidak masuk laci): ' + Object.keys(sh.non_cash || {}).map(function (k) { return esc(S.boot.payment_methods[k]) + ' ' + rp(sh.non_cash[k]); }).join(' · ') + '</div>' +
+        '<div class="muted" style="margin-top:8px;font-size:12px">Non-tunai (tidak masuk laci): ' + Object.keys(sh.non_cash || {}).map(function (k) { return esc(PML()[k]) + ' ' + rp(sh.non_cash[k]); }).join(' · ') + '</div>' +
         '<h3 style="margin-top:16px">Tutup shift</h3><label class="f">Kas fisik yang dihitung (Rp)</label><input class="input" id="cc" inputmode="numeric"><div id="var" class="muted" style="margin-top:6px"></div><label class="f">Catatan</label><input class="input" id="cn"><button class="btn bad block lg" id="cgo" style="margin-top:12px">Tutup shift</button>';
     }
     html += '</div>';
@@ -1327,7 +1328,7 @@ var PR = (function () {
   };
 
   function receiptEsc(r, paper, c) {
-    var e = new Esc(paper), PM = S.boot.payment_methods, OT = S.boot.order_types;
+    var e = new Esc(paper), PM = PML(), OT = S.boot.order_types;
     e.align('c').bold(1).tall(1).line(r.outlet.name).tall(0).bold(0);
     if (r.outlet.address) e.wrap(r.outlet.address);
     if (r.outlet.phone) e.line('WA ' + r.outlet.phone);
